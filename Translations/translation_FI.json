@@ -68,6 +68,9 @@
     },
     "TooHotToStartProfileWarning": {
       "message": "Lämpötila liian korkea\nprofiilin aloitukseen!"
+    },
+    "WarningHotTip": {
+      "message": "Caution: hot!"
     }
   },
   "characters": {

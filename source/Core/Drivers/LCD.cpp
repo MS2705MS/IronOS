@@ -364,6 +364,9 @@ void LCD::drawArea(int16_t x, int8_t y, uint8_t width, uint8_t height, const uin
   }
   uint8_t rowsDrawn = 0;
   while (height > 0) {
+    if ((y / 8) + rowsDrawn >= LCD_HEIGHT / 8) {
+      break; // never write past the last strip (would follow a garbage strip pointer)
+    }
     for (uint8_t xx = visibleStart; xx < visibleEnd; xx++) {
       stripPointers[(y / 8) + rowsDrawn][x + xx] = ptr[xx + (rowsDrawn * width)];
     }
@@ -396,6 +399,9 @@ void LCD::drawAreaSwapped(int16_t x, int8_t y, uint8_t width, uint8_t height, co
 
   uint8_t rowsDrawn = 0;
   while (height > 0) {
+    if ((y / 8) + rowsDrawn >= LCD_HEIGHT / 8) {
+      break; // never write past the last strip (would follow a garbage strip pointer)
+    }
     for (uint8_t xx = visibleStart; xx < visibleEnd; xx += 2) {
       stripPointers[(y / 8) + rowsDrawn][x + xx]     = ptr[xx + 1 + (rowsDrawn * width)];
       stripPointers[(y / 8) + rowsDrawn][x + xx + 1] = ptr[xx + (rowsDrawn * width)];
@@ -427,6 +433,9 @@ void LCD::fillArea(int16_t x, int8_t y, uint8_t wide, uint8_t height, const uint
 
   uint8_t rowsDrawn = 0;
   while (height > 0) {
+    if ((y / 8) + rowsDrawn >= LCD_HEIGHT / 8) {
+      break; // never write past the last strip (would follow a garbage strip pointer)
+    }
     for (uint8_t xx = visibleStart; xx < visibleEnd; xx++) {
       stripPointers[(y / 8) + rowsDrawn][x + xx] = value;
     }

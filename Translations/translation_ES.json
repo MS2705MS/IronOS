@@ -68,6 +68,9 @@
     },
     "TooHotToStartProfileWarning": {
       "message": "Muy caliente para \nempezar perfil"
+    },
+    "WarningHotTip": {
+      "message": "Caution: hot!"
     }
   },
   "characters": {
@@ -251,8 +254,8 @@
       "displayText": "Hall Eff\nSensibilidad",
       "description": "Sensibilidad del sensor de efecto Hall en la detección de reposo (1=menos sensible | ... | 9=más sensible)"
     },
-    "HallEffSleepTimeout": {                                           
-      "displayText": "Tiempo reposo\nSensor Hall", 
+    "HallEffSleepTimeout": {
+      "displayText": "Tiempo reposo\nSensor Hall",
       "description": "Intervalo antes de que \"modo resposo\" empiece cuando sensorhall supera límite"
     },
     "TemperatureUnit": {

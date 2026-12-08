@@ -68,6 +68,9 @@
     },
     "TooHotToStartProfileWarning": {
       "message": "设备过热"
+    },
+    "WarningHotTip": {
+      "message": "Caution: hot!"
     }
   },
   "characters": {

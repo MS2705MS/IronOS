@@ -37,7 +37,7 @@ constexpr TickType_t        hs02HighTempRampStepTicks = TICKS_SECOND / 5; // 1C 
 static int32_t getPIDResultX10Watts(TemperatureType_t set_point, TemperatureType_t current_value);
 static void    detectThermalRunaway(const TemperatureType_t currentTipTempInC, const uint32_t x10WattsOut);
 static void    setOutputx10WattsViaFilters(int32_t x10Watts);
-static int32_t getX10WattageLimits();
+int32_t        getX10WattageLimits(); // also used by the HS-02 power bar
 
 /* StartPIDTask function */
 void startPIDTask(void const *argument __unused) {

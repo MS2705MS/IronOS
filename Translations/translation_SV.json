@@ -68,6 +68,9 @@
     },
     "TooHotToStartProfileWarning": {
       "message": "För varm för att\nstarta profilen!"
+    },
+    "WarningHotTip": {
+      "message": "Caution: hot!"
     }
   },
   "characters": {

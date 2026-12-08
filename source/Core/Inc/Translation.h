@@ -54,6 +54,8 @@ extern const char *SmallSymbolNoVBus;
 extern const char *SmallSymbolVBus;
 
 extern const char *LargeSymbolSleep;
+extern const char *LargeSymbolLessThan;
+extern const char *SmallSymbolLessThan;
 
 extern const char *DebugMenu[];
 extern const char *AccelTypeNames[];
@@ -141,6 +143,7 @@ struct TranslationIndexTable {
   uint16_t SleepingTipAdvancedString;
   uint16_t DeviceFailedValidationWarning;
   uint16_t TooHotToStartProfileWarning;
+  uint16_t WarningHotTip;
 
   uint16_t SettingRightChar;
   uint16_t SettingLeftChar;

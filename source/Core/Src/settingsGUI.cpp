@@ -13,6 +13,7 @@
 #include "Translation.h"
 #include "cmsis_os.h"
 #include "configuration.h"
+#include "BSP_Power.h"
 #include "main.hpp"
 #include "ui_drawing.hpp"
 
@@ -25,6 +26,11 @@ static void displayInputMinVRange(void);
 #ifdef POW_QC
 static void displayQCInputV(void);
 #endif /* POW_QC */
+
+#ifdef POW_CH224
+static void setCH224Voltage(void);
+static void displayCH224Voltage(void);
+#endif /* POW_CH224 */
 
 #ifdef POW_PD
 static void displayPDNegTimeout(void);
@@ -255,6 +261,10 @@ const menuitem powerMenu[] = {
 #ifdef POW_QC
   /* Voltage input */
   {SETTINGS_DESC(SettingsItemIndex::QCMaxVoltage), nullptr, displayQCInputV, nullptr, SettingsOptions::QCIdealVoltage, SettingsItemIndex::QCMaxVoltage, 4},
+#endif
+#ifdef POW_CH224
+  /* USB-PD voltage tier requested by the CH224K (9/12/15/20V) */
+  {SETTINGS_DESC(SettingsItemIndex::QCMaxVoltage), setCH224Voltage, displayCH224Voltage, nullptr, SettingsOptions::SettingsOptionsLength, SettingsItemIndex::QCMaxVoltage, 4},
 #endif
 #ifdef POW_PD
   /* PD timeout setup */
@@ -538,6 +548,55 @@ static void displayQCInputV(void) {
 }
 
 #endif /* POW_QC */
+
+#ifdef POW_CH224
+
+static void setCH224Voltage(void) {
+  // Cycle: Auto -> 9 -> 12 -> 15 -> 20 -> Auto
+  uint8_t volts = ch224SnapVoltage(getSettingValue(SettingsOptions::QCIdealVoltage));
+  switch (volts) {
+  case CH224_AUTO:
+    volts = 9;
+    break;
+  case 9:
+    volts = 12;
+    break;
+  case 12:
+    volts = 15;
+    break;
+  case 15:
+    volts = 20;
+    break;
+  default:
+    volts = CH224_AUTO;
+    break;
+  }
+  setSettingValue(SettingsOptions::QCIdealVoltage, volts);
+  // Request the new tier right away; the measured VBUS drives all power maths, so this is safe live
+  ch224ApplyVoltageSetting();
+}
+
+static void displayCH224Voltage(void) {
+  const uint8_t setting = ch224SnapVoltage(getSettingValue(SettingsOptions::QCIdealVoltage));
+#ifdef LCD_160x80
+  Display::addColorZone(0, 40, 159, 79, ui_color_pd_tier());
+#endif
+  if (setting == CH224_AUTO) {
+    // "A" plus the tier auto mode settled on (nothing while it is still probing / no PD)
+    Display::print(translatedString(Tr->SettingAutoChar), FontStyle::LARGE);
+    const uint8_t active = ch224ActiveVoltage();
+    if (!ch224IsProbing() && active != 0) {
+      Display::print(LargeSymbolSpace, FontStyle::LARGE);
+      Display::printNumber(active, 2, FontStyle::LARGE);
+      Display::print(LargeSymbolVolts, FontStyle::LARGE);
+    }
+  } else {
+    Display::printNumber(setting, 2, FontStyle::LARGE);
+    Display::print(LargeSymbolVolts, FontStyle::LARGE);
+  }
+}
+
+#endif /* POW_CH224 */
 
 #ifdef POW_PD /* POW_PD */
 

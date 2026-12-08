@@ -42,7 +42,7 @@ guiContext    context;                                                  // Conte
 
 OperatingMode handle_post_init_state();
 
-#if defined(LCD_160x80)
+#if defined(COLOR_GAUGE_UI)
 // The HS-02 colour home/soldering/sleep screens share one physical LCD buffer with the mono menu
 // system (see LCD.hpp) rather than paying for two buffers -- pick the right interpretation for
 // whichever mode is about to draw this frame, once, in this single dispatch point.
@@ -60,7 +60,7 @@ static bool isColorScreenMode(OperatingMode mode) {
 #endif
 
 OperatingMode guiHandleDraw(void) {
-#if defined(LCD_160x80)
+#if defined(COLOR_GAUGE_UI)
   const bool colorScreen = isColorScreenMode(currentOperatingMode);
   Display::setColorMode(colorScreen);
   if (colorScreen) {
@@ -163,8 +163,19 @@ OperatingMode guiHandleDraw(void) {
     }
     break;
   case OperatingMode::ThermalRunaway:
+#ifdef LCD_160x80
+    // Show the warning (red) for 5s or until a key is pressed, instead of silently going home
+    Display::printWholeScreen(translatedString(Tr->WarningThermalRunaway));
+    Display::addColorZone(0, 0, 159, 79, UIColor::Red);
+    if (buttons == BUTTON_NONE && (xTaskGetTickCount() - context.viewEnterTime) < (TICKS_SECOND * 5)) {
+      newMode = OperatingMode::ThermalRunaway;
+    } else {
+      newMode = OperatingMode::HomeScreen;
+    }
+#else
     /*TODO*/
     newMode = OperatingMode::HomeScreen;
+#endif
     break;
   };
   return newMode;
@@ -186,7 +197,7 @@ void guiRenderLoop(void) {
         newMode = OperatingMode::HomeScreen;
       }
     }
-#if defined(LCD_160x80)
+#if defined(COLOR_GAUGE_UI)
     // Menus use the legacy 1bpp buffer while home/soldering/sleep use the
     // 2bpp colour interpretation. The transition routines only understand
     // two 1bpp framebuffers, so never animate across that representation

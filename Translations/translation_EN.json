@@ -68,6 +68,9 @@
     },
     "TooHotToStartProfileWarning": {
       "message": "Too hot to\nstart profile"
+    },
+    "WarningHotTip": {
+      "message": "Caution: hot!"
     }
   },
   "characters": {
@@ -144,7 +147,7 @@
       "description": "Minimum allowed voltage per battery cell (3S: 3 - 3.7V | 4-6S: 2.4 - 3.7V)"
     },
     "QCMaxVoltage": {
-      "displayText": "QC\nvoltage",
+      "displayText": "USB-PD\nvoltage",
       "description": "Max QC voltage the iron should negotiate for"
     },
     "PDNegTimeout": {
@@ -152,11 +155,11 @@
       "description": "PD negotiation timeout in 100ms steps for compatibility with some QC chargers"
     },
     "USBPDMode": {
-      "displayText": "PD\nMode",
+      "displayText": "USB-PD\nmode",
       "description": "No Dynamic disables EPR & PPS, Safe mode does not use padding resistance"
     },
     "BoostTemperature": {
-      "displayText": "Boost\ntemp",
+      "displayText": "Boost\ntemperature",
       "description": "Tip temperature used in \"boost mode\""
     },
     "AutoStart": {
@@ -164,11 +167,11 @@
       "description": "S=heat to soldering temp | Z=standby at sleep temp until moved | R=standby without heating until moved"
     },
     "TempChangeShortStep": {
-      "displayText": "Temp change\nshort",
+      "displayText": "Temperature\nstep (short)",
       "description": "Temperature-change-increment on short button press"
     },
     "TempChangeLongStep": {
-      "displayText": "Temp change\nlong",
+      "displayText": "Temperature\nstep (long)",
       "description": "Temperature-change-increment on long button press"
     },
     "LockingMode": {
@@ -176,19 +179,19 @@
       "description": "While soldering, hold down both buttons to toggle locking them (B=boost mode only | F=full locking)"
     },
     "ProfilePhases": {
-      "displayText": "Profile\nPhases",
+      "displayText": "Profile\nphases",
       "description": "Number of phases in profile mode"
     },
     "ProfilePreheatTemp": {
-      "displayText": "Preheat\nTemp",
+      "displayText": "Preheat\ntemperature",
       "description": "Preheat to this temperature at the start of profile mode"
     },
     "ProfilePreheatSpeed": {
-      "displayText": "Preheat\nSpeed",
+      "displayText": "Preheat\nspeed",
       "description": "Preheat at this rate (degrees per second)"
     },
     "ProfilePhase1Temp": {
-      "displayText": "Phase 1\nTemp",
+      "displayText": "Phase 1\ntemperature",
       "description": "Target temperature for the end of this phase"
     },
     "ProfilePhase1Duration": {
@@ -196,7 +199,7 @@
       "description": "Target duration of this phase (seconds)"
     },
     "ProfilePhase2Temp": {
-      "displayText": "Phase 2\nTemp",
+      "displayText": "Phase 2\ntemperature",
       "description": ""
     },
     "ProfilePhase2Duration": {
@@ -204,7 +207,7 @@
       "description": ""
     },
     "ProfilePhase3Temp": {
-      "displayText": "Phase 3\nTemp",
+      "displayText": "Phase 3\ntemperature",
       "description": ""
     },
     "ProfilePhase3Duration": {
@@ -212,7 +215,7 @@
       "description": ""
     },
     "ProfilePhase4Temp": {
-      "displayText": "Phase 4\nTemp",
+      "displayText": "Phase 4\ntemperature",
       "description": ""
     },
     "ProfilePhase4Duration": {
@@ -220,7 +223,7 @@
       "description": ""
     },
     "ProfilePhase5Temp": {
-      "displayText": "Phase 5\nTemp",
+      "displayText": "Phase 5\ntemperature",
       "description": ""
     },
     "ProfilePhase5Duration": {
@@ -228,7 +231,7 @@
       "description": ""
     },
     "ProfileCooldownSpeed": {
-      "displayText": "Cooldown\nSpeed",
+      "displayText": "Cooldown\nspeed",
       "description": "Cooldown at this rate at the end of profile mode (degrees per second)"
     },
     "MotionSensitivity": {
@@ -236,7 +239,7 @@
       "description": "1=least sensitive | ... | 9=most sensitive"
     },
     "SleepTemperature": {
-      "displayText": "Sleep\ntemp",
+      "displayText": "Sleep\ntemperature",
       "description": "Tip temperature while in \"sleep mode\""
     },
     "SleepTimeout": {
@@ -272,19 +275,19 @@
       "description": "Scrolling speed of info text (S=slow | F=fast)"
     },
     "ReverseButtonTempChange": {
-      "displayText": "Swap\n+ - keys",
+      "displayText": "Swap\n+/- buttons",
       "description": "Reverse assignment of buttons for temperature adjustment"
     },
     "ReverseButtonSettings": {
-      "displayText": "Swap\nA B keys",
+      "displayText": "Swap A/B\nbuttons",
       "description": "Reverse assignment of buttons for Settings menu"
     },
     "AnimSpeed": {
-      "displayText": "Anim.\nspeed",
+      "displayText": "Animation\nspeed",
       "description": "Pace of icon animations in menu (S=slow | M=medium | F=fast)"
     },
     "AnimLoop": {
-      "displayText": "Anim.\nloop",
+      "displayText": "Animation\nloop",
       "description": "Loop icon animations in main menu"
     },
     "Brightness": {
@@ -316,7 +319,7 @@
       "description": "Average maximum power the iron can use (W=watt)"
     },
     "CalibrateCJC": {
-      "displayText": "Calibrate CJC\nat next boot",
+      "displayText": "Cold junction\ncalibration",
       "description": "Calibrate Cold Junction Compensation at next boot (not required if Delta T is < 5°C)"
     },
     "VoltageCalibration": {
@@ -336,7 +339,7 @@
       "description": "Keep-awake-pulse duration (x 250ms)"
     },
     "SettingsReset": {
-      "displayText": "Restore default\nsettings",
+      "displayText": "Reset all\nsettings",
       "description": "Reset all settings to default"
     },
     "LanguageSwitch": {

@@ -128,6 +128,8 @@ public:
   static void setColorMode(bool active) { DISPLAY_CLASS::setColorMode(active); }
   static void setColorPalette(const uint16_t *palette) { DISPLAY_CLASS::setColorPalette(palette); }
   static void clearScreenColor() { DISPLAY_CLASS::clearScreenColor(); }
+  // Mono-mode colour accent: lit pixels in the rectangle (inclusive) are drawn in this RGB565 colour
+  static void addColorZone(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint16_t rgb) { DISPLAY_CLASS::addColorZone(x0, y0, x1, y1, rgb); }
   static void fillRectColor(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint8_t colorIndex) { DISPLAY_CLASS::fillRect2bpp(x, y, w, h, colorIndex); }
   static void drawRingColor(uint8_t cx, uint8_t cy, uint8_t r, uint8_t thickness, uint8_t colorIndex, float startAngle, float endAngle) {
     DISPLAY_CLASS::drawRing2bpp(cx, cy, r, thickness, colorIndex, startAngle, endAngle);

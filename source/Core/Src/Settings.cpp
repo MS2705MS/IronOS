@@ -60,7 +60,11 @@ static const SettingConstants settingsConstants[(int)SettingsOptions::SettingsOp
     {                     0,                                                                    15,                 1,                   SLEEP_TIME}, // SleepTime
     {                     0,                                                                     4,                 1,              CUT_OUT_SETTING}, // MinDCVoltageCells
     {                    24,                                                                    38,                 1,               RECOM_VOL_CELL}, // MinVoltageCells
+#ifdef POW_CH224
+    {                     0,                                                                    20,                 1,                            0}, // QCIdealVoltage (CH224K: 0 = auto, else tier in V 9/12/15/20)
+#else
     {                    90,                                                        QC_VOLTAGE_MAX,                 2,                           90}, // QCIdealVoltage
+#endif
     {                     0,                                                  MAX_ORIENTATION_MODE,                 1,             ORIENTATION_MODE}, // OrientationMode
     {                     0,                                                                     9,                 1,                  SENSITIVITY}, // Sensitivity
     {                     0,                                                                     1,                 1,               ANIMATION_LOOP}, // AnimationLoop
