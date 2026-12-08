@@ -60,7 +60,7 @@ OperatingMode handleSolderingButtons(const ButtonState buttons, guiContext *cxt)
   case BUTTON_BOTH:
   /*Fall through*/
   case BUTTON_B_LONG:
-#if defined(LCD_160x80)
+#if defined(COLOR_GAUGE_UI)
     // The colour gauge screen and the mono menu system share one physical LCD buffer (see
     // LCD.hpp) and can't slide-transition between each other; HomeScreen stays in the gauge
     // family too, so this is always a hard cut here.
@@ -81,7 +81,7 @@ OperatingMode handleSolderingButtons(const ButtonState buttons, guiContext *cxt)
   case BUTTON_OK_SHORT: // Dedicated OK button opens temperature adjust
   case BUTTON_F_SHORT:
   case BUTTON_B_SHORT:
-#if defined(LCD_160x80)
+#if defined(COLOR_GAUGE_UI)
     // TemperatureAdjust is a mono screen; hard cut, see the note above.
     cxt->transitionMode = TransitionAnimation::None;
 #else
@@ -157,7 +157,7 @@ OperatingMode gui_solderingMode(const ButtonState buttons, guiContext *cxt) {
   }
 
   // Draw in the screen details
-#if defined(LCD_160x80)
+#if defined(COLOR_GAUGE_UI)
   ui_draw_home_gauge_soldering(cxt->scratch_state.state2);
 #else
   if (getSettingValue(SettingsOptions::DetailedSoldering)) {
@@ -167,13 +167,13 @@ OperatingMode gui_solderingMode(const ButtonState buttons, guiContext *cxt) {
   }
 #endif
 
-#if !defined(LCD_160x80)
+#if !defined(COLOR_GAUGE_UI)
   bool detailedView = getSettingValue(SettingsOptions::DetailedIDLE) && getSettingValue(SettingsOptions::DetailedSoldering);
 #endif
   // Check if we should bail due to undervoltage for example
   if (checkExitSoldering()) {
     setBuzzer(false);
-#if defined(LCD_160x80)
+#if defined(COLOR_GAUGE_UI)
     cxt->transitionMode = TransitionAnimation::None; // Staying within the colour gauge screen family.
 #else
     cxt->transitionMode = detailedView ? TransitionAnimation::None : TransitionAnimation::Right;
@@ -185,7 +185,7 @@ OperatingMode gui_solderingMode(const ButtonState buttons, guiContext *cxt) {
   if (shouldShutdown()) {
     // shutdown
     currentTempTargetDegC = 0;
-#if defined(LCD_160x80)
+#if defined(COLOR_GAUGE_UI)
     cxt->transitionMode = TransitionAnimation::None;
 #else
     cxt->transitionMode = detailedView ? TransitionAnimation::None : TransitionAnimation::Right;
@@ -200,7 +200,7 @@ OperatingMode gui_solderingMode(const ButtonState buttons, guiContext *cxt) {
   if (heaterThermalRunawayCounter > 8) {
     currentTempTargetDegC       = 0; // heater control off
     heaterThermalRunawayCounter = 0;
-#if defined(LCD_160x80)
+#if defined(COLOR_GAUGE_UI)
     cxt->transitionMode = TransitionAnimation::None; // ThermalRunaway is a mono screen; hard cut, see above.
 #else
     cxt->transitionMode = TransitionAnimation::Right;

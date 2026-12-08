@@ -68,6 +68,9 @@
     },
     "TooHotToStartProfileWarning": {
       "message": "Занадта горача,\nкаб запусціць профіль"
+    },
+    "WarningHotTip": {
+      "message": "Caution: hot!"
     }
   },
   "characters": {

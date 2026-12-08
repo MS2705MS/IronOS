@@ -54,7 +54,19 @@ public:
 
   // Consider abstracting parts of this implementation outside as LCD class
   static void sendCmdChain(const FRToSSPI::SPI_CMD* commands, size_t length);
-  static void sendPixels(uint8_t* data, size_t length); // similar to sendData but converts OLED to LCD
+  // similar to sendData but converts OLED to LCD; y0 = first pixel row of this 8-row strip
+  static void sendPixels(uint8_t* data, size_t length, uint8_t y0 = 0);
+
+  // Mono-mode colour zones (HS-02 160x80 colour panel): lit pixels inside a zone use its RGB565
+  // ink instead of the default white; the last matching zone wins. Cleared with the screen.
+  struct ColorZone {
+    uint8_t  x0, y0, x1, y1;
+    uint16_t rgb;
+  };
+  static constexpr uint8_t MAX_COLOR_ZONES = 12;
+  static void              clearColorZones();
+  static void              addColorZone(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint16_t rgb);
+  static bool              colorZonesChanged(); // true once after the zone set differs from the last refresh
   static void sendLcdReset(void);
 
 //     const uint8_t reg;      // The register to write to

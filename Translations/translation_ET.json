@@ -68,6 +68,9 @@
     },
     "TooHotToStartProfileWarning": {
       "message": "Liiga kuum,\net alustada profiili"
+    },
+    "WarningHotTip": {
+      "message": "Caution: hot!"
     }
   },
   "characters": {

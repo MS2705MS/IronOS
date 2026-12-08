@@ -7,7 +7,7 @@
 #include "SPI_Wrapper.hpp"
 #include "BSP.h"
 #include "Pins.h"
-// #include "configuration.h"
+#include "configuration.h"
 // #include "history.hpp"
 #include "n32l40x.h"
 #include <stdint.h>
@@ -91,80 +91,79 @@ void FRToSSPI::fastSend(const uint8_t *data, size_t length) {
   LCD_CS_HIGH();
 }
 
-void FRToSSPI::sendPixels(uint8_t *data, size_t length) {
+// Mono (1bpp) pages, i.e. the settings menus and everything not drawn by a colour page.
+// Each set bit is a lit pixel. The panel runs with INVON, so the wire carries the inverse of the
+// true colour. Classic UI: white on pure black like the Pinecil's OLED; colour-gauge UI: the
+// gauge's navy background / off-white ink (LCD::palette2bpp[0] / [1]) so menus match it.
+#if defined(COLOR_GAUGE_UI)
+static constexpr uint16_t MONO_BG_TRUE  = 0x0862; // navy, matches LCD::palette2bpp[0]
+static constexpr uint16_t MONO_INK_TRUE = 0xF77C; // off-white, matches LCD::palette2bpp[1]
+#else
+static constexpr uint16_t MONO_BG_TRUE  = 0x0000; // black
+static constexpr uint16_t MONO_INK_TRUE = 0xFFFF; // white
+#endif
+static constexpr uint16_t MONO_BG_WIRE  = (uint16_t)~MONO_BG_TRUE;
+
+static FRToSSPI::ColorZone colorZones[FRToSSPI::MAX_COLOR_ZONES];
+static uint8_t             colorZoneCount   = 0;
+static uint32_t            colorZoneSig     = 0;
+static uint32_t            colorZoneSentSig = 0;
+
+void FRToSSPI::clearColorZones() {
+  colorZoneCount = 0;
+  colorZoneSig   = 0;
+}
+
+void FRToSSPI::addColorZone(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint16_t rgb) {
+  if (colorZoneCount >= MAX_COLOR_ZONES) {
+    return;
+  }
+  colorZones[colorZoneCount++] = {x0, y0, x1, y1, rgb};
+  // Cheap signature so a pure colour change (blink/flicker) still triggers a refresh
+  colorZoneSig = (colorZoneSig * 31u) + ((uint32_t)x0 << 24 | (uint32_t)y0 << 16 | (uint32_t)rgb) + ((uint32_t)x1 << 8 | y1) + colorZoneCount;
+}
+
+bool FRToSSPI::colorZonesChanged() {
+  if (colorZoneSig != colorZoneSentSig) {
+    colorZoneSentSig = colorZoneSig;
+    return true;
+  }
+  return false;
+}
+
+void FRToSSPI::sendPixels(uint8_t *data, size_t length, uint8_t y0) {
+  // Zones that touch this 8-row strip
+  uint8_t active[MAX_COLOR_ZONES];
+  uint8_t activeCount = 0;
+  for (uint8_t z = 0; z < colorZoneCount; z++) {
+    if (colorZones[z].y1 >= y0 && colorZones[z].y0 <= y0 + 7) {
+      active[activeCount++] = z;
+    }
+  }
   LCD_CS_LOW();
-  for (size_t i = 0; i < length; i++) {
-    uint8_t tmp = data[i];
-    uint8_t pix = (tmp & 1) ? 0xFF : 0x00;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-
-    tmp >>= 1;
-    pix = (tmp & 1) ? 0xFF : 0x00;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-
-    tmp >>= 1;
-    pix = (tmp & 1) ? 0xFF : 0x00;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-
-    tmp >>= 1;
-    pix = (tmp & 1) ? 0xFF : 0x00;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-
-    tmp >>= 1;
-    pix = (tmp & 1) ? 0xFF : 0x00;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-
-    tmp >>= 1;
-    pix = (tmp & 1) ? 0xFF : 0x00;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-
-    tmp >>= 1;
-    pix = (tmp & 1) ? 0xFF : 0x00;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-
-    tmp >>= 1;
-    pix = (tmp & 1) ? 0xFF : 0x00;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
-    while (!(SPI1->STS & SPI_I2S_TE_FLAG))
-      ;
-    SPI1->DAT = pix;
+  for (size_t x = 0; x < length; x++) {
+    uint8_t tmp = data[x];
+    for (uint8_t bit = 0; bit < 8; bit++) {
+      uint16_t pix = MONO_BG_WIRE;
+      if (tmp & 1) {
+        uint16_t      ink = MONO_INK_TRUE;
+        const uint8_t y   = y0 + bit;
+        for (uint8_t k = 0; k < activeCount; k++) {
+          const ColorZone &cz = colorZones[active[k]];
+          if (x >= cz.x0 && x <= cz.x1 && y >= cz.y0 && y <= cz.y1) {
+            ink = cz.rgb;
+          }
+        }
+        pix = (uint16_t)~ink; // INVON: the wire carries the inverse of the true colour
+      }
+      tmp >>= 1;
+      while (!(SPI1->STS & SPI_I2S_TE_FLAG))
+        ;
+      SPI1->DAT = (uint8_t)(pix >> 8);
+      while (!(SPI1->STS & SPI_I2S_TE_FLAG))
+        ;
+      SPI1->DAT = (uint8_t)(pix & 0xFF);
+    }
   }
   while (!(SPI1->STS & SPI_I2S_TE_FLAG))
     ;

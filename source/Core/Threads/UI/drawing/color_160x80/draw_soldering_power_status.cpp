@@ -46,5 +46,22 @@ void ui_draw_soldering_power_status(bool boost_mode_on) {
     }
     Display::print(SmallSymbolWatts, FontStyle::SMALL);
   }
+  // Bottom row: bar of the power drawn now (value is printed above)
+  ui_draw_power_bar(2, 66, 115, 77);
+
+  // Colour accents
+  const uint16_t loadColour = ui_color_power_load();
+  const uint16_t pdColour   = ui_color_pd_tier();
+  Display::addColorZone(4, 24, 95, 55, ui_color_tip_state(boost_mode_on)); // tip temperature
+  if (boost_mode_on) {
+    Display::addColorZone(24, 0, 39, 15, UIColor::Yellow); // boost symbol
+  }
+  Display::addColorZone(132, 0, 159, 15, pdColour);  // supply name
+  Display::addColorZone(96, 16, 159, 31, pdColour);  // input voltage
+  Display::addColorZone(96, 32, 159, 47, loadColour); // watts
+  Display::addColorZone(2, 66, 115, 77, loadColour);  // power bar
+  if (HS02_UI_SNOWFLAKE && !boost_mode_on && ui_tip_is_cooling()) {
+    ui_draw_snowflake(98, 49, UIColor::Cool); // cooling down to the set point
+  }
 }
 #endif

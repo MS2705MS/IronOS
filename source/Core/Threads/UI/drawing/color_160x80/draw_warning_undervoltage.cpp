@@ -8,6 +8,7 @@ void ui_draw_warning_undervoltage(void) {
   // glyph bits as 2bpp palette indices and corrupts the warning screen.
   Display::setColorMode(false);
   Display::clearScreen();
+  Display::addColorZone(0, 0, 159, 79, UIColor::Red);
   if (getSettingValue(SettingsOptions::DetailedSoldering)) {
     Display::setCursor(0, 24);
     Display::print(translatedString(Tr->UndervoltageString), FontStyle::SMALL);

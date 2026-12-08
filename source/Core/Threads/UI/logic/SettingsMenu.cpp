@@ -1,3 +1,4 @@
+#include "ui_drawing.hpp"
 #include "Display.hpp"
 #include "OperatingModes.h"
 #include "ScrollMessage.hpp"
@@ -28,6 +29,7 @@ static void printShortDescription(SettingsItemIndex settingsItemIndex, uint16_t 
 // make room for scroll indicator
 #ifdef LCD_160x80
   Display::setCursor(4, 40);
+  Display::addColorZone(0, 40, 159, 79, UIColor::Amber); // the value you change stands out
 #else
   Display::setCursor(cursorCharPosition * FONT_LARGE_WIDTH - 2, 0);
 #endif
@@ -116,6 +118,44 @@ OperatingMode moveToNextEntry(guiContext *cxt) {
   return OperatingMode::SettingsMenu;
 }
 
+#ifdef MODEL_HS02
+// Step back one visible entry (3-key HS-02 layout). Stops at the first entry instead of leaving the menu.
+static void moveToPrevEntry(guiContext *cxt) {
+  uint16_t *mainEntry         = &(cxt->scratch_state.state1);
+  uint16_t *subEntry          = &(cxt->scratch_state.state2);
+  uint16_t *currentMenuLength = &(cxt->scratch_state.state5);
+  uint16_t *isRenderingHelp   = &(cxt->scratch_state.state6);
+
+  if (*isRenderingHelp) {
+    *isRenderingHelp = 0;
+    return;
+  }
+  *currentMenuLength = 0;
+  if (*subEntry == 0) {
+    uint16_t pos = *mainEntry;
+    while (pos > 0) {
+      pos--;
+      if (rootSettingsMenu[pos].isVisible == nullptr || rootSettingsMenu[pos].isVisible()) {
+        *mainEntry          = pos;
+        cxt->transitionMode = TransitionAnimation::Up;
+        return;
+      }
+    }
+  } else {
+    const menuitem *menu = subSettingsMenus[*mainEntry];
+    uint16_t        pos  = (*subEntry) - 1; // index of the current entry
+    while (pos > 0) {
+      pos--;
+      if (menu[pos].isVisible == nullptr || menu[pos].isVisible()) {
+        *subEntry           = pos + 1;
+        cxt->transitionMode = TransitionAnimation::Up;
+        return;
+      }
+    }
+  }
+}
+#endif /* MODEL_HS02 */
+
 OperatingMode gui_SettingsMenu(const ButtonState buttons, guiContext *cxt) {
   // Render out the current settings menu
   // State 1 -> Root menu
@@ -196,6 +236,84 @@ OperatingMode gui_SettingsMenu(const ButtonState buttons, guiContext *cxt) {
     }
     return false;
   };
+
+#ifdef MODEL_HS02
+  // Three-key layout (HS-02): UP = previous entry / value +, DOWN = next entry / value -,
+  // OK = enter (root) / next entry (inside a group), OK long = back (handled generically below).
+  // getButtonB() is the UP key (BUTTON_B_*), getButtonA() is the DOWN key (BUTTON_F_*).
+  {
+    auto decrementValue = [&]() {
+      if ((int)currentMenu[currentScreen].autoSettingOption < (int)SettingsOptions::SettingsOptionsLength) {
+        prevSettingValue(currentMenu[currentScreen].autoSettingOption);
+      } else if (currentMenu[currentScreen].incrementHandler != nullptr) {
+        currentMenu[currentScreen].incrementHandler(); // custom handlers can only step forward
+      }
+    };
+    auto repeatDue = [&]() {
+      if (xTaskGetTickCount() + (*autoRepeatAcceleration) > (*autoRepeatTimer) + PRESS_ACCEL_INTERVAL_MAX) {
+        (*autoRepeatTimer) = xTaskGetTickCount();
+        (*autoRepeatAcceleration) += PRESS_ACCEL_STEP;
+        if ((PRESS_ACCEL_INTERVAL_MAX - (*autoRepeatAcceleration)) < PRESS_ACCEL_INTERVAL_MIN) {
+          (*autoRepeatAcceleration) = PRESS_ACCEL_INTERVAL_MAX - PRESS_ACCEL_INTERVAL_MIN;
+        }
+        return true;
+      }
+      return false;
+    };
+    const bool inGroup = (*subEntry != 0);
+    switch (buttons) {
+    case BUTTON_OK_SHORT:
+      if (*isRenderingHelp) {
+        *isRenderingHelp = 0;
+        return OperatingMode::SettingsMenu;
+      }
+      if (inGroup) {
+        return moveToNextEntry(cxt);
+      }
+      *currentMenuLength = 0;
+      if (currentMenu[currentScreen].incrementHandler != nullptr) {
+        currentMenu[currentScreen].incrementHandler(); // root action item
+      } else {
+        (*subEntry) += 1;
+        cxt->transitionMode = TransitionAnimation::Right;
+      }
+      return OperatingMode::SettingsMenu;
+    case BUTTON_B_SHORT: // UP
+    case BUTTON_B_LONG:
+      if (buttons == BUTTON_B_LONG && !repeatDue()) {
+        return OperatingMode::SettingsMenu;
+      }
+      if (*isRenderingHelp) {
+        *isRenderingHelp = 0;
+        return OperatingMode::SettingsMenu;
+      }
+      if (inGroup) {
+        *currentMenuLength = 0;
+        callIncrementHandler();
+      } else {
+        moveToPrevEntry(cxt);
+      }
+      return OperatingMode::SettingsMenu;
+    case BUTTON_F_SHORT: // DOWN
+    case BUTTON_F_LONG:
+      if (buttons == BUTTON_F_LONG && !repeatDue()) {
+        return OperatingMode::SettingsMenu;
+      }
+      if (*isRenderingHelp) {
+        *isRenderingHelp = 0;
+        return OperatingMode::SettingsMenu;
+      }
+      if (inGroup) {
+        *currentMenuLength = 0;
+        decrementValue();
+        return OperatingMode::SettingsMenu;
+      }
+      return moveToNextEntry(cxt);
+    default:
+      break; // NONE, OK long (back), both-keys: generic handling below
+    }
+  }
+#endif /* MODEL_HS02 */
 
   // Modify a button value before processing a key press if setting to swap buttons is enabled
   bool    swapButtonSettings = getSettingValue(SettingsOptions::ReverseButtonSettings);

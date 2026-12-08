@@ -68,6 +68,9 @@
     },
     "TooHotToStartProfileWarning": {
       "message": "Zu heiß für\nProfilstart!"
+    },
+    "WarningHotTip": {
+      "message": "Achtung: heiß"
     }
   },
   "characters": {
@@ -144,7 +147,7 @@
       "description": "Minimal zulässige Spannung pro Zelle (3S: 3 - 3,7V | 4-6S: 2,4 - 3,7V)"
     },
     "QCMaxVoltage": {
-      "displayText": "Spannungs-\nmaximum",
+      "displayText": "USB-PD-\nSpannung",
       "description": "Maximal zulässige Spannung der verwendeten Spannungsversorgung (V=Volt)"
     },
     "PDNegTimeout": {
@@ -164,11 +167,11 @@
       "description": "Heizverhalten beim Einschalten der Spannungsversorgung (L=Lötmodus | R=Ruhemodus | K=Ruhemodus mit kalter Spitze)"
     },
     "TempChangeShortStep": {
-      "displayText": "Temp-Schritt\nDruck kurz",
+      "displayText": "Temperatur-\nschritt kurz",
       "description": "Schrittweite für Temperaturänderung bei kurzem Tastendruck"
     },
     "TempChangeLongStep": {
-      "displayText": "Temp-Schritt\nDruck lang",
+      "displayText": "Temperatur-\nschritt lang",
       "description": "Schrittweite für Temperaturänderung bei langem Tastendruck"
     },
     "LockingMode": {
@@ -232,7 +235,7 @@
       "description": "Am Ende des Profilmodus mit dieser Geschwindigkeit abkühlen (Grad pro Sekunde)"
     },
     "MotionSensitivity": {
-      "displayText": "Bewegungs-\nempfindlichk.",
+      "displayText": "Bewegungs-\nempfindlich.",
       "description": "1=minimal | ... | 9=maximal"
     },
     "SleepTemperature": {
@@ -240,11 +243,11 @@
       "description": "Ruhetemperatur der Lötspitze"
     },
     "SleepTimeout": {
-      "displayText": "Ruhever-\nzögerung",
+      "displayText": "Ruhe-\nverzögerung",
       "description": "Dauer vor Übergang in den Ruhemodus (s=Sekunden | m=Minuten)"
     },
     "ShutdownTimeout": {
-      "displayText": "Abschalt-\nverzög.",
+      "displayText": "Abschalt-\nverzögerung",
       "description": "Dauer vor automatischer Abschaltung (m=Minuten)"
     },
     "HallEffSensitivity": {
@@ -268,7 +271,7 @@
       "description": "Temperaturanzeige blinkt beim Abkühlen, solange Spitze heiß ist"
     },
     "ScrollingSpeed": {
-      "displayText": "Scroll-\ngeschw.",
+      "displayText": "Scroll-\ngeschwindigk.",
       "description": "Scrollgeschwindigkeit der Erläuterungen (L=langsam | S=schnell)"
     },
     "ReverseButtonTempChange": {
@@ -280,11 +283,11 @@
       "description": "Umgekehrte Belegung der Tasten für das Einstellungsmenü"
     },
     "AnimSpeed": {
-      "displayText": "Anim.\nGeschw.",
+      "displayText": "Animations-\ngeschwindigk.",
       "description": "Geschwindigkeit der Icon-Animationen im Menü (L=langsam | M=mittel | S=schnell)"
     },
     "AnimLoop": {
-      "displayText": "Anim.\nSchleife",
+      "displayText": "Animations-\nschleife",
       "description": "Icon-Animationen im Hauptmenü wiederholen"
     },
     "Brightness": {
@@ -312,7 +315,7 @@
       "description": "Aktiviert Bluetooth LE"
     },
     "PowerLimit": {
-      "displayText": "Leistungs-\nmaximum",
+      "displayText": "Leistungs-\ngrenze",
       "description": "Durchschnittliche maximal zulässige Leistungsaufnahme des Lötkolbens (W=Watt)"
     },
     "CalibrateCJC": {
@@ -320,7 +323,7 @@
       "description": "Beim nächsten Start wird die Kaltstellenkompensation kalibriert (nicht nötig wenn Delta T < 5°C)"
     },
     "VoltageCalibration": {
-      "displayText": "Eingangsspannung\nkalibrieren",
+      "displayText": "Spannung\nkalibrieren",
       "description": "Kalibrierung der Eingangsspannung (Langer Tastendruck zum Verlassen)"
     },
     "PowerPulsePower": {

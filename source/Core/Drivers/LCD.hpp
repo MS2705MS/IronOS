@@ -40,13 +40,16 @@ public:
       return;
     }
 
-    if (force || checkDisplayBufferChecksum()) {
+    // Evaluate both: the checksum call updates its cache, the zone call its signature
+    const bool pixelsChanged = checkDisplayBufferChecksum();
+    const bool zonesChanged  = SPI_CLASS::colorZonesChanged();
+    if (force || pixelsChanged || zonesChanged) {
       const int len = (LCD_WIDTH * (LCD_HEIGHT / 8));
 
       // TODO: don't use strip buffers
       for (uint8_t i = 0; i < LCD_HEIGHT / 8; i++) {
         setDrawingWindow(0, 8 * i, LCD_WIDTH, 8);
-        SPI_CLASS::sendPixels(stripPointers[i], len / (LCD_HEIGHT / 8));
+        SPI_CLASS::sendPixels(stripPointers[i], len / (LCD_HEIGHT / 8), 8 * i);
       }
     }
   }
@@ -90,7 +93,12 @@ public:
   static void setInverse(bool inverted);
 
   // Clears the buffer
-  static void clearScreen() { memset(stripPointers[0], 0, LCD_WIDTH * (LCD_HEIGHT / 8)); }
+  static void clearScreen() {
+    memset(stripPointers[0], 0, LCD_WIDTH * (LCD_HEIGHT / 8));
+    SPI_CLASS::clearColorZones();
+  }
+  // Colour the lit pixels of a rectangle (inclusive coords) in mono mode, see FRToSSPI::ColorZone
+  static void addColorZone(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint16_t rgb) { SPI_CLASS::addColorZone(x0, y0, x1, y1, rgb); }
 
   // Blit a raw big-endian RGB565 image straight to the panel, bypassing the framebuffer.
   // Used for the colour boot logo; the next refresh() overwrites it.

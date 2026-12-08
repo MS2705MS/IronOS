@@ -196,6 +196,15 @@ TS80), so it is upstream-worthy, not Fnirsi-specific.
     per-model and survives a version bump on the A side; that the B's does is likely but
     not proven.
 
+## HS-02B power calibration (field data, 2026-12-08)
+
+- F210 tip measured **2.1 Ω** (multimeter) -> `TIP_RESISTANCE 21` for HS02B.
+- USB power meter at 20 V showed delivered = ~1.14 x requested + ~6.3 W (9.0 W -> 16.6 W,
+  18.5 W -> 27.4 W). The slope is the resistance error; the offset is ~3.5 % extra duty per 20 kHz
+  pulse (heater P-MOSFET turns off late). `HEATER_PWM_TURNOFF_COMP 4` (TIM1 counts) is subtracted
+  in `setTipPWM()`. Without it a 45 W limit drew ~58 W and tripped a 56.5 W PD supply.
+- Lowering R / removing the offset lowers loop gain slightly (safe direction, see TIP_RESISTANCE note).
+
 ## UI architecture (IronOS)
 
 Two layers, split by concern:

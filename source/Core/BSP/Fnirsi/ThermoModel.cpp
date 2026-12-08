@@ -184,6 +184,34 @@ bool hs02GetFactoryTipCal(uint32_t &a140, uint32_t &a240, uint32_t &a340) {
   return factoryCalValid;
 }
 
+// The only "handle" temperature on this board is the MCU die sensor, which self-heats to ~36-43C
+// at a ~20C room (field report 2026-12-08). The curves below are fitted as ABSOLUTE tip
+// temperatures at working heat, but physically they are the thermocouple DELTA over the cold
+// junction, so near room temperature they fall to ~0C. The old code clamped the result to the die
+// value, so a cold tip read 42C and did not react to a warm finger.
+// Fade an ambient estimate (die minus its typical self-heating) in at the cold end:
+//   tip = curve + ambient * (1 - curve / 150C)   for curve < 150C, else just curve
+// Cold tip -> ambient; small deltas (fingers) show up; above 150C nothing changes, so the
+// soldering-temperature behaviour stays exactly as fitted. Monotonic as long as ambient < 150C.
+// The (possibly negative) result is returned as the delta the caller adds the die value back to.
+// The die-based ambient estimate wandered 15-22C, and the B's thermocouple (~0.5 ADC counts/C)
+// cannot resolve room-temperature deltas anyway (a warm finger did not register), so use a fixed
+// 20C ambient, like stock's fixed +25C.
+#define HS02_AMBIENT_CX10      200
+#define HS02_AMBIENT_FADE_CX10 1500
+static TemperatureType_t absoluteToHandleDeltaCx10(int32_t curveCx10) {
+  const int32_t handleTempCx10 = (int32_t)getHandleTemperature(0);
+  const int32_t ambientCx10    = HS02_AMBIENT_CX10;
+  if (curveCx10 < 0) {
+    curveCx10 = 0;
+  }
+  int32_t tipAbsCx10 = curveCx10;
+  if (curveCx10 < HS02_AMBIENT_FADE_CX10) {
+    tipAbsCx10 += (ambientCx10 * (HS02_AMBIENT_FADE_CX10 - curveCx10)) / HS02_AMBIENT_FADE_CX10;
+  }
+  return (TemperatureType_t)(tipAbsCx10 - handleTempCx10);
+}
+
 TemperatureType_t TipThermoModel::convertuVToDegCx10(uint32_t tipuVDelta) {
   if (!factoryCalChecked) {
     loadFactoryCal();
@@ -215,14 +243,11 @@ TemperatureType_t TipThermoModel::convertuVToDegCx10(uint32_t tipuVDelta) {
     // shows), but this function must return the delta above the handle; the caller adds
     // the handle temperature back on top. That "handle" value is the MCU die sensor
     // (~41-43C, see below), so cancel the actual value.
-    const uint32_t handleTempCx10 = getHandleTemperature(0);
-    return (tempX10 > handleTempCx10) ? (tempX10 - handleTempCx10) : 0;
+    return absoluteToHandleDeltaCx10((int32_t)tempX10);
   }
 
   // The MCU die sensor remains around 41-43C and is not the connector's cold
   // junction temperature. Use the measured absolute-temperature curve, then
   // cancel the handle value which the generic caller adds back.
-  const uint32_t handleTempCx10 = getHandleTemperature(0);
-  const uint32_t tipTempCx10    = fallbackTipTempCx10(tipuVDelta);
-  return (tipTempCx10 > handleTempCx10) ? tipTempCx10 - handleTempCx10 : 0;
+  return absoluteToHandleDeltaCx10((int32_t)fallbackTipTempCx10(tipuVDelta));
 }

@@ -1,3 +1,4 @@
+#include "ui_drawing.hpp"
 #include "Buttons.hpp"
 #include "OperatingModeUtilities.h"
 #include "OperatingModes.h"
@@ -9,6 +10,7 @@ bool warnUser(const char *warning, const ButtonState buttons) {
   Display::setColorMode(false);
   Display::clearScreen();
   Display::printWholeScreen(warning);
+  Display::addColorZone(0, 0, 159, 79, UIColor::Red);
   // Also timeout after 5 seconds
   if ((xTaskGetTickCount() - lastButtonTime) > TICKS_SECOND * 5) {
     return true;

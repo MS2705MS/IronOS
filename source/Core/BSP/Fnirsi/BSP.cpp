@@ -109,6 +109,11 @@ void setTipPWM(const uint16_t pulse, const bool shouldUseFastModePWM) {
                        // disabled if the PID task is not scheduled often enough.
 
   uint16_t scaledPWM = (uint16_t)pulse * TIM1->AR / TIM4->CCDAT4; // We need to scale pulse from powerPWM to TIM1 period (394 -> 127)
+#ifdef HEATER_PWM_TURNOFF_COMP
+  // Compensate the MOSFET's late turn-off so delivered power matches the requested power
+  // (see configuration.h). Requests below the compensation produce no pulse at all.
+  scaledPWM = (scaledPWM > HEATER_PWM_TURNOFF_COMP) ? (uint16_t)(scaledPWM - HEATER_PWM_TURNOFF_COMP) : 0;
+#endif
   pendingPWM         = scaledPWM;
 }
 

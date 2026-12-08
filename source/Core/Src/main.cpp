@@ -14,7 +14,13 @@ bool               settingsWereReset            = false;
 // FreeRTOS variables
 
 osThreadId          GUITaskHandle;
+#ifdef MODEL_HS02
+// The 160x80 colour UI (colour zones, power bar, snowflake, hot-tip warning) overflowed the 2KB GUI
+// stack on the HS-02B (stack-overflow hook -> reboot -> boot loop while the tip was hot).
+static const size_t GUITaskStackSize = 1536 / 2; // 3KB
+#else
 static const size_t GUITaskStackSize = 1024 / 2;
+#endif
 uint32_t            GUITaskBuffer[GUITaskStackSize];
 osStaticThreadDef_t GUITaskControlBlock;
 

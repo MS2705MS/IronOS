@@ -29,6 +29,38 @@ void ui_draw_home_gauge_idle(TemperatureType_t tipTemp);
 void ui_draw_home_gauge_soldering(bool boostModeOn);
 void ui_draw_home_gauge_sleep(TemperatureType_t tipTemp);
 
+#ifdef LCD_160x80
+// Colour accents for the 160x80 panel (RGB565). Applied to mono screens via Display::addColorZone.
+namespace UIColor {
+constexpr uint16_t White  = 0xFFFF;
+constexpr uint16_t Grey   = 0x8C71;
+constexpr uint16_t Green  = 0x4FEA; // ready / at temperature / 20V
+constexpr uint16_t Yellow = 0xFFE0;
+constexpr uint16_t Orange = 0xFD20; // heating up
+constexpr uint16_t Ember  = 0xFB00; // deep orange (boost flame)
+constexpr uint16_t Red    = 0xF8A2; // warnings / overload
+constexpr uint16_t Cool   = 0x5DDF; // cooling down / above set point
+constexpr uint16_t Sleep  = 0x3B9F; // standby
+constexpr uint16_t Amber  = 0xFDA0; // menu values
+} // namespace UIColor
+uint16_t ui_color_tip_state(bool boostModeOn); // heating/ready/cooling/cold, boost = flickering flame
+uint16_t ui_color_hot_tip(void);               // home screen: blinking red/orange while the tip is >= 50C
+uint16_t ui_color_power_load(void);            // green < 50%, yellow < 80%, red above (of available power)
+uint16_t ui_color_pd_tier(void);               // 20V green, 15/12V yellow, 9V orange, none red
+// Draws a small up/down arrow when the tip temperature changes quickly (>3C/s); returns true if drawn
+bool ui_draw_trend_arrow(uint8_t x, uint8_t y, uint16_t rgb);
+// Tip is more than 5C above the set point and still cooling down to it
+bool ui_tip_is_cooling(void);
+// 13x13 snowflake icon (top-left x,y) in the given colour
+void ui_draw_snowflake(uint8_t x, uint8_t y, uint16_t rgb, uint8_t scale = 1); // scale: block size per design pixel
+// Idle screen: tip is still hot enough to burn (>= 50C)
+bool ui_tip_is_hot(void);
+
+// Power bar + wattage readout for the 160x80 soldering screens
+void ui_draw_power_bar(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1);
+void ui_print_power_watts(void);
+#endif
+
 // Temp change
 void ui_draw_temperature_change(void);
 // USB-PD debug

@@ -68,6 +68,9 @@
     },
     "TooHotToStartProfileWarning": {
       "message": "Teplota príliš vysoká pre štart profilu"
+    },
+    "WarningHotTip": {
+      "message": "Caution: hot!"
     }
   },
   "characters": {

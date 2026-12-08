@@ -131,6 +131,7 @@
 // #define POW_PD 0
 #define POW_PD_EXT 3 // TODO: implement
 #define POW_DC
+#define POW_CH224 1 // CH224K PD sink, voltage tier selected via CFG2/CFG3 GPIOs (9/12/15/20V)
 
 // Deriving the Voltage div:
 // Vin_max = (3.3*(r1+r2))/(r2)
@@ -241,7 +242,13 @@
 // P_delivered = P_requested * (R_assumed / R_true) -- a pure gain on the controller
 // output, indistinguishable from scaling KP/KI/KD together. Whoever retunes the gains
 // above absorbs any error here. Do NOT "correct" it in isolation.
-#define TIP_RESISTANCE          25   // F210, unmeasured placeholder
+// 2026-12-08: measured 2.1R with a multimeter on a stock F210 tip. Confirmed by a USB power meter:
+// with 2.5R assumed the delivered power was ~1.14x the requested power (2.5/2.1 = 1.19).
+#define TIP_RESISTANCE          21   // F210, measured
+// The heater P-MOSFET turns off late, which adds a near-constant ~3.5% duty to every 20kHz pulse
+// (USB meter, 20V: requested 9.0W -> 16.6W, 18.5W -> 27.4W, i.e. ~+6.3W on top of the slope).
+// Subtract it from each pulse, in TIM1 counts (period 128): 0.035 * 128 = ~4.5.
+#define HEATER_PWM_TURNOFF_COMP 4
 #else
 #define TIP_RESISTANCE          25   // C245 is around 2.5R
 #endif
@@ -250,3 +257,15 @@
 #define SETTINGS_START_PAGE (0x08000000 + (120 * 1024))
 
 #define LCD_160x80          1
+
+// UI style on the 160x80 panel:
+//  HS02_CLASSIC_UI defined -> classic IronOS screens (Pinecil look: mono, white on black, iron/wrench icons)
+//  not defined             -> COLOR_GAUGE_UI, the 4-colour radial-gauge home/soldering/sleep screens
+#define HS02_CLASSIC_UI 1
+// Cooling snowflake / idle burn warning: switched off after a reboot loop on the HS-02B (2026-12-08),
+// re-enable one at a time while hunting the cause
+#define HS02_UI_SNOWFLAKE   1
+#define HS02_UI_HOT_WARNING 1
+#if !defined(HS02_CLASSIC_UI)
+#define COLOR_GAUGE_UI 1
+#endif
