@@ -92,7 +92,8 @@ In temperature adjust, UP raises and DOWN lowers the temperature. OK confirms.
 
 1. Hold **OK** and plug the iron into a PC.
 2. A USB drive named **BOOTLOADER** appears; it contains an empty `READY.TXT`.
-3. Copy `HS02B_EN_firmware.bin` (English) or `HS02B_DE_firmware.bin` (German) onto the drive. The bootloader waits about 40 s.
+3. Download `HS02B_EN_firmware.bin` (English) or `HS02B_DE_firmware.bin` (German) from the
+   [latest release](https://github.com/MS2705MS/IronOS/releases/latest) and copy it onto the drive. The bootloader waits about 40 s.
 4. The iron restarts with the new firmware. If the drive is still there after about 15 s, unplug the iron and repeat.
 
 Your settings are kept between updates. If a new version changes a setting, the iron shows
