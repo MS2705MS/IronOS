@@ -15,6 +15,28 @@ temperature calibration measured on real hardware.
 > Flashing it is at your own risk. You can always go back to the stock firmware through the
 > bootloader (see [Installation](#installation)).
 
+## Soldering screen
+
+The default (detailed) soldering screen shows the following:
+- **Top row:** the set temperature on the left, the supply type on the right.
+- **Middle:** the large tip temperature, with input voltage, live power and the time until sleep beside it.
+- **Bottom:** a bar of the power drawn now.
+- **Colours:**
+  - The tip temperature is orange while heating up and green at the set point. In boost it flickers in flame colours.
+  - While cooling down to a lower set point it turns white and a snowflake appears.
+  - Power and bar are green below 50 % of the available power, yellow up to 80 %, red above.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/assets/hs02b/solder_heating.png" width="400" alt="Heating up: 247 °C in orange, 56.1 W in red, full red power bar"><br>Heating up</td>
+    <td align="center"><img src="docs/assets/hs02b/soldering.png" width="400" alt="At the set point: 320 °C in green, 18.5 W, green power bar"><br>At the set point</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/assets/hs02b/boost.png" width="400" alt="Boost: arrow symbol, 400 °C in flame colour, 52.0 W"><br>Boost (held tip-side button)</td>
+    <td align="center"><img src="docs/assets/hs02b/solder_cooling.png" width="400" alt="Cooling down: 342 °C in white, set 300 °C, snowflake, 0.0 W"><br>Cooling down to a lower set point</td>
+  </tr>
+</table>
+
 ## Features
 
 **Screens**
