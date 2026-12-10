@@ -1,116 +1,127 @@
-[![Total Downloads](https://img.shields.io/github/downloads/bugparty/IronOS/total)](https://github.com/bugparty/IronOS)
-[![Latest Release](https://img.shields.io/github/v/release/bugparty/IronOS)](https://github.com/bugparty/IronOS/releases/latest)
+# IronOS for the FNIRSI HS-02B
 
-# IronOS - FNIRSI HS-02 fork
+Custom [IronOS](https://github.com/Ralim/IronOS) firmware for the **FNIRSI HS-02B** USB-C soldering iron.
+It is based on the HS-02 port by [bugparty](https://github.com/bugparty/IronOS) and adds a classic
+IronOS look with colour accents, selectable USB-PD voltage, a three-button layout and a power and
+temperature calibration measured on real hardware.
 
-This repository provides [FNIRSI HS-02](https://www.fnirsi.com/products/hs-02) iron support.
+![HS-02B screens](docs/assets/hs02b/overview.png)
 
-## HS-02 Color UI
+> [!NOTE]
+> The screen images are pixel renders of the firmware's drawing code, not photos.
 
-The HS-02 home, soldering, boost, and sleep pages use a four-colour interface.
+> [!WARNING]
+> This is an unofficial hobby firmware, tested on **one** HS-02B with an F210 tip.
+> Flashing it is at your own risk. You can always go back to the stock firmware through the
+> bootloader (see [Installation](#installation)).
 
-![HS-02 soldering UI preview](docs/assets/hs02-wash-ui.png)
+## Features
 
-It is a fork of following projects:
-* [Ralim - IronOS](https://github.com/Ralim/IronOS)
-* [PanKleszcz - IronOS](https://github.com/PanKleszcz/IronOS)
-* [ok2cm - IronOS](https://github.com/ok2cm/IronOS)
+**Screens**
+- Classic IronOS screens: white on black, like the Pinecil.
+- Menu entries are written out in full ("Sleep temperature" instead of "Sleep temp").
+- Colour accents:
 
-## Key Features
+  | Screen | Colour accents |
+  |---|---|
+  | Soldering | Tip temperature colour shows the state: green at the set point, orange while heating up, white while cooling down. |
+  | Boost | Flickering flame colours. |
+  | Soldering, bottom row | Power bar with the live wattage. |
+  | Idle, tip still hot | Temperature blinks blue, a large snowflake appears, plus a red "Caution: hot!" line. |
+  | All | PD voltage tier shown in colour. Warnings are shown in red. |
 
-- Aggresive PID controller , better heat power than stock firmware.
-- Full screen LCD support (Main Screen is colored now).
-- Accelerometer support.
-- Status LED support.
-- Buzzer support; however, disabled in default releases because it is too annoying.
-- Stock Boot logo added.
+- Below 50 °C the tip shows **"<50°C"**: the thermocouple cannot resolve lower temperatures on this hardware.
+- Colours slide along with the content during menu transitions.
 
-## Missing features & limitations
+**Power supply**
+- **USB-PD voltage selection:** Auto, 9 V, 12 V, 15 V or 20 V, through the CH224K PD chip.
+  - Every tier is checked on the measured input voltage before it is used. If the supply cannot provide it, the firmware falls back to the next lower tier.
+  - Auto picks the highest working tier.
+  - Without PD the iron stays at 1 W and retries every 5 s.
+- **Power caps per tier:** the firmware assumes the 3 A that almost every PD supply delivers:
 
-- Tip resistance detection and short circuit protection.
-- PD required voltage selection.
-- Translations in CJK won't works, others in theory is fine, but I don't recommend.
+  | Tier | 9 V | 12 V | 15 V | 20 V |
+  |---|---|---|---|---|
+  | Cap | 25 W | 34 W | 43 W | 58 W |
 
-## Supported Hardware
+**Calibration** (measured on one HS-02B)
+- **Power:** tip resistance 2.1 Ω plus a heater turn-off compensation. The displayed power matches a USB-C power meter within ±1 W.
+- **Tip temperature:** a correction table from a tip-thermometer run, within about ±3 °C between 200 and 400 °C.
+- **Low set points:** a power cap below about 200 °C prevents overshoot.
 
-|     Device     | DC  | QC  | PD   |        Notes                  |
-| :------------: | :-: | :-: | :--: | :---------------------------: |
-| FNIRSI HS-02A  | ✔️  | ❌  | ✔️\* |                               |
-| FNIRSI HS-02B  | ✔️  | ❌  | ✔️\* | Not tested                    |
-| \*\*           |     |     |      |                               |
+**Safety**
+- Maximum set temperature is 400 °C; boost is limited to 400 °C.
+- A thermal-runaway warning screen is shown.
+- Settings with a restricted range (boost, sleep temperature, units) can no longer be stepped out of range with the DOWN key.
 
-\* _HS-02_ has CH224K PD controller which provides no negotiation feedback to the HS02A CPU (as far as I know). Requested voltage is fixed to 20V in this release. 
-\*\* [Original IronOS](https://github.com/Ralim/IronOS) HW ports are preserved but they are _not tested and may be broken!_
+## Buttons
+
+| Button | Home screen | Soldering | Settings menu |
+|---|---|---|---|
+| **Button next to the tip** (DOWN) | Heat; hold for boost | Hold for boost | Next entry / decrease value |
+| **Upper button** (UP) | Temperature adjust | Temperature adjust | Previous entry / increase value |
+| **OK** | Settings menu | – | Enter group / next entry |
+| **OK long** | Debug screen | Back to home | Back |
+| **UP + DOWN** | – | Lock / unlock keys | Back |
+
+In temperature adjust, UP raises and DOWN lowers the temperature. OK confirms.
 
 ## Installation
 
-1. Hold _OK button_ and connect HS-02 to PC using USB cable.
-2. Release the button when _"Please drag the firmware file to the USB flash disk!"_ message is displayed.
-3. Wait until HS02 bootloader is detected as FAT mass storage device named _BOOTLOADER_ having an empty file _READY.TXT_ insde.
-4. Copy _HS02_xx_firmware.bin_ file on the _BOOTLOADER_ device.
-    1. On Linux, it is required to copy (replace) the file one more time for some reason.
-    2. There is a timeout (≈ 40 seconds) to start the upload. If expired, the bootloader is terminated and current firmware is launched.
-5. _"Updating firmware!"_ message is displayed and the device is rebooted into the new firmware.
+1. Hold **OK** and plug the iron into a PC.
+2. A USB drive named **BOOTLOADER** appears; it contains an empty `READY.TXT`.
+3. Copy `HS02B_EN_firmware.bin` (English) or `HS02B_DE_firmware.bin` (German) onto the drive. The bootloader waits about 40 s.
+4. The iron restarts with the new firmware. If the drive is still there after about 15 s, unplug the iron and repeat.
 
-## Builds
+Your settings are kept between updates. If a new version changes a setting, the iron shows
+"Some settings were reset!" once. To return to the stock firmware, copy the original FNIRSI `.bin` the same way.
 
-The links in the table below allow to download available builds directly:
+## Building
 
-|        Device         | Stable Release |
-|:---------------------:|:--------------:|
-| FNIRSI HS-02          | [HS02_EN_firmware.bin ](https://github.com/bugparty/IronOS/releases/download/v1/HS02_EN_firmware.bin) |
+Requirements:
+- [Arm GNU Toolchain](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads) (tested with 14.2)
+- `make`
+- Python 3
 
-[^changelog]:
-
-## Getting Started
-
-To get started with _IronOS firmware_, please jump to [Getting Started Guide](https://ralim.github.io/IronOS/GettingStarted/) (original IronOS documentation).
-
-## Basic Control
-
-Supported device is controlled by two buttons which can be pressed in the following ways:
- - short: ~1 second or so;
- - long: more than 1 second;
- - both (press & hold both of them together).
-
-Available buttons are:
- - `+/A` button: near the front closer to the tip (for irons) or on the left side of the device (for plates);
- - `-/B` button: near the back far from the tip (for irons) or on the right side of the device (for plates).
-
-After powering on the device for the first time with _IronOS_ installed and having the tip/plate plugged in, on the main menu in _standby mode_ the unit shows a pair of prompts for the two most common operations:
-- pressing the `+/A` button enters the _soldering mode_;
-- pressing the `-/B` button enters the _settings menu_;
-- in _soldering mode_:
-  - short press of `+/A` / `-/B` buttons changes the soldering temperature;
-  - long press of the `+/A` button enables _boost mode_ (increasing soldering temperature to the adjustable setting as long as the button is pressed);
-  - long press of the `-/B` button enters _standby mode_ and stops heating;
-- in _standby mode_:
-  - long press of the `+/A` button enters _soldering temperature adjust mode_ (the same as the one in the _soldering mode_, but allows to adjust the temperature before heating up);
-  - long hold of the `-/B` button enters the [_debug menu_](https://ralim.github.io/IronOS/DebugMenu/);
-- in _menu mode_ (to make it short here):
-  - `-/B` scrolls & cycles through menus and submenus;
-  - `+/A` enters to menu & submenu settings or changes their values if they are activated already.
-
-Additional details are described in the [menu information](https://ralim.github.io/IronOS/Menu/).
-## UI preview renderer
-
-The preview is rendered from the production drawing code through WebAssembly:
-
-```bash
-source /path/to/emsdk/emsdk_env.sh
-tools/hs02-wasm-preview/build.sh
-python3 -m http.server 18080 --directory tools/hs02-wasm-preview
+```sh
+cd source
+make model=HS02B firmware-EN    # or firmware-DE, firmware-FR, ...
 ```
 
-Open `http://127.0.0.1:18080/web/` and select idle, solder, boost, or sleep.
+The output goes to `source/Hexfile/HS02B_EN_firmware.bin`.
+
+Windows notes:
+- Set `PYTHONUTF8=1` so the translation generator reads the language files as UTF-8.
+- Add `HOST_PYTHON=python` if there is no `python3` on the path.
+
+## Known limitations
+
+- **One unit only:** the calibration was measured on one HS-02B with an F210 tip. Other units or tips may differ by a few degrees.
+- **Low temperatures:** the HS-02B has no cold-junction sensor, and its thermocouple signal is about 0.5 ADC counts per °C. Below about 50 °C the temperature is therefore an estimate. Low set points regulate less precisely than the soldering range.
+- **No PD feedback:** the CH224K reports nothing back to the MCU. The firmware cannot read the supply's current rating, so it assumes 3 A per tier. Lower the power limit in the menu for weaker supplies.
+- **Thermal runaway:** IronOS's generic thermal-runaway detection rarely triggers on this board. The hard cut-off when the thermocouple reading saturates works.
+- **HS-02A:** the A still builds (`model=HS02`), but the changes in this fork were only tested on the B.
+
+## Credits
+
+- [Ralim/IronOS](https://github.com/Ralim/IronOS): the original firmware and its contributors.
+- [bugparty/IronOS](https://github.com/bugparty/IronOS): the FNIRSI HS-02 port this fork builds on.
+- [PanKleszcz/IronOS](https://github.com/PanKleszcz/IronOS) and [ok2cm/IronOS](https://github.com/ok2cm/IronOS): earlier HS-02 work.
+
+This firmware was developed with the help of Claude (Anthropic's AI assistant).
+The maintainer tested all changes on real hardware (one HS-02B unit).
 
 ## License
 
-The code created by the community is covered by the [GNU GPLv3](https://www.gnu.org/licenses/gpl-3.0.html#license-text) license **unless noted elsewhere**.
-Other components such as _FreeRTOS_ and _USB-PD_ have their own licenses.
+The firmware is licensed under the [GNU GPLv3](LICENSE); modifications in this fork use the same licence.
+Bundled third-party components keep their own licences:
 
-## Commercial Use
+| Component | Licence |
+|---|---|
+| FreeRTOS | MIT |
+| Nation N32L40x drivers | see the file headers |
+| Inter digit subset | SIL OFL 1.1, see [LICENSES/OFL-1.1-Inter.txt](LICENSES/OFL-1.1-Inter.txt) |
+| Fusion Pixel Font | SIL OFL 1.1, see [LICENSES/OFL-1.1-FusionPixelFont.txt](LICENSES/OFL-1.1-FusionPixelFont.txt) |
+| Boot logo | Taken from the stock FNIRSI firmware; it is FNIRSI's property and not covered by the GPL |
 
-This software is provided _**"AS IS"**_, so I cannot provide any commercial support for the firmware.
-However, you are more than welcome to distribute links to the firmware or provide hardware with this firmware.
-**Please do not re-host the files, but rather link to this page, so that there are no old versions of the firmware scattered around**.
+FNIRSI is a trademark of its owner. This project is not affiliated with FNIRSI.
