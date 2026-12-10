@@ -88,11 +88,11 @@
   },
   "menuGroups": {
     "PowerMenu": {
-      "displayText": "Energie-\neinstellungen",
+      "displayText": "Energie-\noptionen",
       "description": ""
     },
     "SolderingMenu": {
-      "displayText": "Löt-\neinstellungen",
+      "displayText": "Löt-\noptionen",
       "description": ""
     },
     "PowerSavingMenu": {
@@ -100,11 +100,11 @@
       "description": ""
     },
     "UIMenu": {
-      "displayText": "Anzeige-\neinstellungen",
+      "displayText": "Anzeige-\noptionen",
       "description": ""
     },
     "AdvancedMenu": {
-      "displayText": "Erweiterte\nEinstellungen",
+      "displayText": "Erweiterte\nOptionen",
       "description": ""
     }
   },
