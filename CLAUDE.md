@@ -84,7 +84,7 @@ TIM3 3/3, TIM4 3/3). So the whole BSP transfers unchanged; only tip-dependent pa
   is a shared-PCB concern and applies to both. `MODEL_HS02A` / `MODEL_HS02B` select only
   the tip parameters in `configuration.h`, with an `#error` enforcing exactly one.
 
-⚠️ **HS-02B is UNVALIDATED — nobody on this fork owns the hardware.** Its parameters are
+⚠️ **HS-02B was UNVALIDATED when this section was written** (see "HS-02B field validation" below for the 2026-12 measurements on one unit). Its parameters are
 deliberately conservative guesses, not tuned values: KP 40→20, KI 700→150, KD 8000→3000,
 integral clamp 30→10, power 100 W→65 W, max temp 450→400 °C. Rationale: F210 is the smaller
 cartridge, so less thermal mass → higher plant gain → controller gains must come down, which
@@ -273,3 +273,18 @@ source of the **bootloader** (first `0x5800`) and the stock settings page.
 - **`RAM.BIN` says nothing about stock RAM use.** It was captured while the MSD dumper was
   running. Only the low ~8 KB holds live data; from `0x20002000` up, entropy is 7.8–7.95
   bits/byte. `SP=0x20006000` is the dumper's stack top, not a usage figure.
+
+## HS-02B field validation (one unit, F210 tip, 2026-12-08..10)
+
+- Power: see "HS-02B power calibration" above (±1 W vs USB meter after the fix).
+- Tip temperature vs a tip thermometer (FG-100 type): correction table `hs02bTipCorrectionCx10` in
+  `ThermoModel.cpp` (applied after the fixed-20 °C ambient fade). Result 200–400 °C within ~3 °C, 50 °C ok.
+- Low set points overshot up to 15 °C (thermocouple ~2–3.5 °C per ADC count there + full supply power):
+  HS02B-only power cap in `getPIDResultX10Watts()` (10 W at 50 °C, +0.3 W/°C, binds below ~200 °C).
+- CH224K: fixed tiers are VBUS-verified like Auto (fall back a tier otherwise), 20 V capped at 58 W,
+  no-PD retries every 5 s; all CH224 state lives in the POW thread (`ch224ApplyVoltageSetting()` only sets a flag).
+- Classic UI colour accents use mono "colour zones" (`FRToSSPI::addColorZone`, max 12, last match wins);
+  zones slide with the content during transitions (`snapshotColorZones` / `setZoneTransitionOffsets`).
+- Translation strings printed in the SMALL font must be encoded small: messages without `\n` need
+  `"smallFont": true` in `translations_definitions.json`, else `print()` switches to LARGE and overflows
+  the framebuffer (that was a boot loop). Build on Windows needs `PYTHONUTF8=1`.
