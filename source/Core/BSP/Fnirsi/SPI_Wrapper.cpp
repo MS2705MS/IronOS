@@ -4,6 +4,7 @@
  *  Created on: 25 Jul 2020
  *      Author: Ralim, MrTick
  */
+#include <string.h>
 #include "SPI_Wrapper.hpp"
 #include "BSP.h"
 #include "Pins.h"
@@ -123,6 +124,29 @@ void FRToSSPI::addColorZone(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint
   colorZoneSig = (colorZoneSig * 31u) + ((uint32_t)x0 << 24 | (uint32_t)y0 << 16 | (uint32_t)rgb) + ((uint32_t)x1 << 8 | y1) + colorZoneCount;
 }
 
+static FRToSSPI::ColorZone prevColorZones[FRToSSPI::MAX_COLOR_ZONES];
+static uint8_t             prevColorZoneCount = 0;
+static bool                zoneTransition     = false;
+static int16_t             zoneOldDx = 0, zoneOldDy = 0, zoneNewDx = 0, zoneNewDy = 0;
+
+void FRToSSPI::snapshotColorZones() {
+  memcpy(prevColorZones, colorZones, sizeof(colorZones));
+  prevColorZoneCount = colorZoneCount;
+}
+
+void FRToSSPI::setZoneTransitionOffsets(int16_t oldDx, int16_t oldDy, int16_t newDx, int16_t newDy) {
+  zoneTransition = true;
+  zoneOldDx      = oldDx;
+  zoneOldDy      = oldDy;
+  zoneNewDx      = newDx;
+  zoneNewDy      = newDy;
+}
+
+void FRToSSPI::endZoneTransition() {
+  zoneTransition   = false;
+  colorZoneSentSig = ~colorZoneSig; // force the next refresh to repaint with the final zones
+}
+
 bool FRToSSPI::colorZonesChanged() {
   if (colorZoneSig != colorZoneSentSig) {
     colorZoneSentSig = colorZoneSig;
@@ -132,12 +156,31 @@ bool FRToSSPI::colorZonesChanged() {
 }
 
 void FRToSSPI::sendPixels(uint8_t *data, size_t length, uint8_t y0) {
-  // Zones that touch this 8-row strip
-  uint8_t active[MAX_COLOR_ZONES];
-  uint8_t activeCount = 0;
-  for (uint8_t z = 0; z < colorZoneCount; z++) {
-    if (colorZones[z].y1 >= y0 && colorZones[z].y0 <= y0 + 7) {
-      active[activeCount++] = z;
+  // Zones that touch this 8-row strip, shifted along with the content during a transition
+  // (old frame's zones by the old offset, new frame's by the new one). Static: GUI thread only.
+  struct ActiveZone {
+    int16_t  x0, y0, x1, y1;
+    uint16_t rgb;
+  };
+  static ActiveZone active[MAX_COLOR_ZONES * 2];
+  uint8_t           activeCount = 0;
+  auto              consider    = [&](const ColorZone &z, int16_t dx, int16_t dy) {
+    const int16_t zy0 = (int16_t)z.y0 + dy, zy1 = (int16_t)z.y1 + dy;
+    const int16_t zx0 = (int16_t)z.x0 + dx, zx1 = (int16_t)z.x1 + dx;
+    if (zy1 >= (int16_t)y0 && zy0 <= (int16_t)y0 + 7 && zx1 >= 0 && zx0 < (int16_t)length) {
+      active[activeCount++] = {zx0, zy0, zx1, zy1, z.rgb};
+    }
+  };
+  if (zoneTransition) {
+    for (uint8_t z = 0; z < prevColorZoneCount; z++) {
+      consider(prevColorZones[z], zoneOldDx, zoneOldDy);
+    }
+    for (uint8_t z = 0; z < colorZoneCount; z++) {
+      consider(colorZones[z], zoneNewDx, zoneNewDy);
+    }
+  } else {
+    for (uint8_t z = 0; z < colorZoneCount; z++) {
+      consider(colorZones[z], 0, 0);
     }
   }
   LCD_CS_LOW();
@@ -147,10 +190,11 @@ void FRToSSPI::sendPixels(uint8_t *data, size_t length, uint8_t y0) {
       uint16_t pix = MONO_BG_WIRE;
       if (tmp & 1) {
         uint16_t      ink = MONO_INK_TRUE;
-        const uint8_t y   = y0 + bit;
+        const int16_t y   = (int16_t)y0 + bit;
+        const int16_t xs  = (int16_t)x;
         for (uint8_t k = 0; k < activeCount; k++) {
-          const ColorZone &cz = colorZones[active[k]];
-          if (x >= cz.x0 && x <= cz.x1 && y >= cz.y0 && y <= cz.y1) {
+          const ActiveZone &cz = active[k];
+          if (xs >= cz.x0 && xs <= cz.x1 && y >= cz.y0 && y <= cz.y1) {
             ink = cz.rgb;
           }
         }

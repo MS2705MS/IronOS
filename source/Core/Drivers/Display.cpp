@@ -141,6 +141,14 @@ void Display::transitionSecondaryFramebuffer(const bool forwardNavigation, const
     }
     bool needsRefresh = DISPLAY_CLASS::scrollHorizontal(forwardNavigation, progress, offset);
     offset            = progress;
+#if defined(LCD_160x80)
+    // Old content moves out by `progress`, new content comes in from the opposite edge
+    if (forwardNavigation) {
+      DISPLAY_CLASS::setZoneTransitionOffsets(-(int16_t)progress, 0, DISPLAY_WIDTH - (int16_t)progress, 0);
+    } else {
+      DISPLAY_CLASS::setZoneTransitionOffsets((int16_t)progress, 0, -(DISPLAY_WIDTH - (int16_t)progress), 0);
+    }
+#endif
 
     if (needsRefresh) {
       DISPLAY_CLASS::refresh();
@@ -150,10 +158,16 @@ void Display::transitionSecondaryFramebuffer(const bool forwardNavigation, const
     buttonsReleased |= getButtonState() == BUTTON_NONE;
     if (getButtonState() != BUTTON_NONE && buttonsReleased) {
       DISPLAY_CLASS::flushSecondBuffer();
+#if defined(LCD_160x80)
+      DISPLAY_CLASS::endZoneTransition();
+#endif
       DISPLAY_CLASS::refresh(); // Now refresh to write out the contents to the new page
       return;
     }
   }
+#if defined(LCD_160x80)
+  DISPLAY_CLASS::endZoneTransition();
+#endif
   refresh(); // redraw at the end if required
 }
 
@@ -172,10 +186,17 @@ void Display::transitionScrollDown(const TickType_t viewEnterTime) {
 
   for (uint8_t heightPos = 0; heightPos < DISPLAY_HEIGHT; heightPos++) {
     bool needsRefresh = DISPLAY_CLASS::scrollDown(heightPos);
+#if defined(LCD_160x80)
+    // each step moves everything up one row; the new frame follows from below
+    DISPLAY_CLASS::setZoneTransitionOffsets(0, -(int16_t)(heightPos + 1), 0, DISPLAY_HEIGHT - (int16_t)(heightPos + 1));
+#endif
     buttonsReleased |= getButtonState() == BUTTON_NONE;
     if (getButtonState() != BUTTON_NONE && buttonsReleased) {
       // Exit early, but have to transition whole buffer
       DISPLAY_CLASS::flushSecondBuffer();
+#if defined(LCD_160x80)
+      DISPLAY_CLASS::endZoneTransition();
+#endif
       DISPLAY_CLASS::refresh(); // Now refresh to write out the contents to the new page
       return;
     }
@@ -198,10 +219,17 @@ void Display::transitionScrollUp(const TickType_t viewEnterTime) {
 
   for (uint8_t heightPos = 0; heightPos < DISPLAY_HEIGHT; heightPos++) {
     bool needsRefresh = DISPLAY_CLASS::scrollUp(heightPos);
+#if defined(LCD_160x80)
+    // each step moves everything down one row; the new frame follows from above
+    DISPLAY_CLASS::setZoneTransitionOffsets(0, (int16_t)(heightPos + 1), 0, -(DISPLAY_HEIGHT - (int16_t)(heightPos + 1)));
+#endif
     buttonsReleased |= getButtonState() == BUTTON_NONE;
     if (getButtonState() != BUTTON_NONE && buttonsReleased) {
       // Exit early, but have to transition whole buffer
       DISPLAY_CLASS::flushSecondBuffer();
+#if defined(LCD_160x80)
+      DISPLAY_CLASS::endZoneTransition();
+#endif
       DISPLAY_CLASS::refresh(); // Now refresh to write out the contents to the new page
       return;
     }

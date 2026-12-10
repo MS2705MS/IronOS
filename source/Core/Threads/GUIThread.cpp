@@ -212,6 +212,9 @@ void guiRenderLoop(void) {
 
   // If the transition marker is set, we need to make the next draw occur to the secondary buffer so we have something to transition to
   if (context.transitionMode != TransitionAnimation::None) {
+#if defined(LCD_160x80)
+    Display::snapshotColorZones(); // the outgoing frame's colours slide out with it
+#endif
     Display::useSecondaryFramebuffer(true);
     // Now we need to fill the secondary buffer with the _next_ frame to transistion to
     guiHandleDraw();
@@ -235,6 +238,9 @@ void guiRenderLoop(void) {
       break; // Do nothing on unknown
     }
 
+#if defined(LCD_160x80)
+    Display::endZoneTransition(); // scroll up/down finish without their own end call
+#endif
     context.transitionMode = TransitionAnimation::None; // Clear transition flag
   }
   // The native boot logo bypasses the framebuffer. Do not overwrite it with

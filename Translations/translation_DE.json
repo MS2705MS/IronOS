@@ -7,31 +7,31 @@
       "message": "Erfolgreich\nkalibriert!"
     },
     "ResetOKMessage": {
-      "message": "Reset OK"
+      "message": "Zurück-\ngesetzt"
     },
     "SettingsResetMessage": {
-      "message": "Einstellungen\nzurückgesetzt!"
+      "message": "Einstellungen\nzurückgesetzt"
     },
     "NoAccelerometerMessage": {
-      "message": "Bewegungssensor\nnicht erkannt!"
+      "message": "Bewegungs-\nsensor fehlt!"
     },
     "NoPowerDeliveryMessage": {
       "message": "USB-PD IC\nnicht erkannt!"
     },
     "LockingKeysString": {
-      "message": "GESPERRT"
+      "message": "Tasten\ngesperrt"
     },
     "UnlockingKeysString": {
-      "message": "ENTSPERRT"
+      "message": "Tasten\nentsperrt"
     },
     "WarningKeysLockedString": {
-      "message": "!GESPERRT!"
+      "message": "Tasten\ngesperrt!"
     },
     "WarningThermalRunaway": {
       "message": "Thermal\nRunaway"
     },
     "WarningTipShorted": {
-      "message": "!Lötspitze\nkurzgeschlossen!"
+      "message": "Lötspitze\nKurzschluss!"
     },
     "SettingsCalibrationWarning": {
       "message": "Vor dem Neustart bitte sicherstellen, dass Lötspitze & Gerät Raumtemperatur haben!"
@@ -43,13 +43,13 @@
       "message": "Sicher, dass alle Werte zurückgesetzt werden sollen?"
     },
     "UVLOWarningString": {
-      "message": "V niedr."
+      "message": "V tief"
     },
     "UndervoltageString": {
       "message": "Unterspannung\n"
     },
     "InputVoltageString": {
-      "message": "V Eingang: \n"
+      "message": "Eingang: \n"
     },
     "SleepingAdvancedString": {
       "message": "Ruhemodus...\n"
@@ -148,7 +148,7 @@
     },
     "QCMaxVoltage": {
       "displayText": "USB-PD-\nSpannung",
-      "description": "Maximal zulässige Spannung der verwendeten Spannungsversorgung (V=Volt)"
+      "description": "Vom Netzteil angeforderte USB-PD-Spannung (Auto wählt die höchste funktionierende)"
     },
     "PDNegTimeout": {
       "displayText": "PD\ntimeout",

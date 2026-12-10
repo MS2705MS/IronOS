@@ -199,6 +199,24 @@ bool hs02GetFactoryTipCal(uint32_t &a140, uint32_t &a240, uint32_t &a340) {
 // 20C ambient, like stock's fixed +25C.
 #define HS02_AMBIENT_CX10      200
 #define HS02_AMBIENT_FADE_CX10 1500
+#ifdef MODEL_HS02B
+// Field calibration 2026-12-10 against a tip thermometer (FG-100 type), F210 tip, 20 V supply.
+// Pairs are {model reading, measured real tip temperature} in C x10; readings in between are
+// interpolated, outside the table the end segments are extrapolated. The model read up to 25C
+// low below 200C and 4-7C low in the soldering range.
+static const int32_t hs02bTipCorrectionCx10[] = {
+    200,  200,  // cold tip = fixed ambient
+    373,  570,  // check run 2026-12-10: set 50C (model 37.3C after the first table) measured 57C
+    500,  720,  //
+    1000, 1250, //
+    2000, 2150, //
+    2500, 2540, //
+    3000, 3070, //
+    3500, 3550, //
+    4000, 4070, //
+    4500, 4570, // beyond the measured range: keep the +7C offset
+};
+#endif
 static TemperatureType_t absoluteToHandleDeltaCx10(int32_t curveCx10) {
   const int32_t handleTempCx10 = (int32_t)getHandleTemperature(0);
   const int32_t ambientCx10    = HS02_AMBIENT_CX10;
@@ -209,6 +227,9 @@ static TemperatureType_t absoluteToHandleDeltaCx10(int32_t curveCx10) {
   if (curveCx10 < HS02_AMBIENT_FADE_CX10) {
     tipAbsCx10 += (ambientCx10 * (HS02_AMBIENT_FADE_CX10 - curveCx10)) / HS02_AMBIENT_FADE_CX10;
   }
+#ifdef MODEL_HS02B
+  tipAbsCx10 = Utils::InterpolateLookupTable(hs02bTipCorrectionCx10, sizeof(hs02bTipCorrectionCx10) / (2 * sizeof(int32_t)), tipAbsCx10);
+#endif
   return (TemperatureType_t)(tipAbsCx10 - handleTempCx10);
 }
 

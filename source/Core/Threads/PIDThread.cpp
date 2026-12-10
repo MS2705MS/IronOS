@@ -312,7 +312,24 @@ int32_t getPIDResultX10Watts(TemperatureType_t set_point, TemperatureType_t curr
   // Note on powerStore. On update, if the value is provided in X10 (W) units then inertia shall be provided
   // in X10 (J / °C) units as well.
 
-  return ctrl.update(set_point, current_reading / 10, interval, getX10WattageLimits());
+  int32_t maxOutputX10 = getX10WattageLimits();
+#ifdef MODEL_HS02B
+  // Low set points need only 1-3 W, but the F210 sees the full supply power until the reading
+  // arrives, and the B's thermocouple resolves only ~2-3.5C per ADC count down there, so every
+  // count step kicks the P/D terms by several watts. Field report 2026-12-10: up to 15C overshoot
+  // and jumpy regulation at low temperatures. Cap the power below ~180C:
+  //   cap = 10 W at 50C, +0.3 W per C above  ->  25 W at 100C, 40 W at 150C, 55 W at 200C,
+  //   i.e. above ~200C it no longer binds with the 58 W 20 V supply cap.
+  // The cap also shrinks the integral clamp (a multiple of max_output), which limits windup.
+  {
+    const int32_t sp        = set_point < 50 ? 50 : set_point;
+    const int32_t capX10    = 100 + (sp - 50) * 3;
+    if (maxOutputX10 > capX10) {
+      maxOutputX10 = capX10;
+    }
+  }
+#endif
+  return ctrl.update(set_point, current_reading / 10, interval, maxOutputX10);
 #elif defined(TIP_CONTROL_ARDC1)
   return ctrl.update(set_point, current_reading / 10.0f, interval / 1000.0f, getX10WattageLimits());
 #else
@@ -416,6 +433,12 @@ void setOutputx10WattsViaFilters(int32_t x10WattsOut) {
       x10WattsOut = getSettingValue(SettingsOptions::KeepAwakePulse);
     }
   }
+#ifdef MODEL_HS02
+  // The keep-awake pulse must not bypass the supply cap (1W while the CH224 is probing / no PD)
+  if (x10WattsOut > getX10WattageLimits()) {
+    x10WattsOut = getX10WattageLimits();
+  }
+#endif
 
   // Secondary safety check to forcefully disable header when within ADC noise of top of ADC
   if (getTipRawTemp(0) > (0x7FFF - 32)) {

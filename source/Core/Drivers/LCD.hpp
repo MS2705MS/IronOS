@@ -99,6 +99,9 @@ public:
   }
   // Colour the lit pixels of a rectangle (inclusive coords) in mono mode, see FRToSSPI::ColorZone
   static void addColorZone(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint16_t rgb) { SPI_CLASS::addColorZone(x0, y0, x1, y1, rgb); }
+  static void snapshotColorZones() { SPI_CLASS::snapshotColorZones(); }
+  static void setZoneTransitionOffsets(int16_t oldDx, int16_t oldDy, int16_t newDx, int16_t newDy) { SPI_CLASS::setZoneTransitionOffsets(oldDx, oldDy, newDx, newDy); }
+  static void endZoneTransition() { SPI_CLASS::endZoneTransition(); }
 
   // Blit a raw big-endian RGB565 image straight to the panel, bypassing the framebuffer.
   // Used for the colour boot logo; the next refresh() overwrites it.

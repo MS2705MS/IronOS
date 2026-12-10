@@ -19,7 +19,11 @@
  */
 
 #define SLEEP_TEMP         150 // Default sleep temperature
+#ifdef MODEL_HS02B
+#define BOOST_TEMP         400 // Default boost temp (MAX_TEMP_C is 400 on the B)
+#else
 #define BOOST_TEMP         420 // Default boost temp.
+#endif
 #define BOOST_MODE_ENABLED 1   // 0: Disable 1: Enable
 
 /**
@@ -262,8 +266,8 @@
 //  HS02_CLASSIC_UI defined -> classic IronOS screens (Pinecil look: mono, white on black, iron/wrench icons)
 //  not defined             -> COLOR_GAUGE_UI, the 4-colour radial-gauge home/soldering/sleep screens
 #define HS02_CLASSIC_UI 1
-// Cooling snowflake / idle burn warning: switched off after a reboot loop on the HS-02B (2026-12-08),
-// re-enable one at a time while hunting the cause
+// Cooling snowflake / idle burn warning. (The 2026-12-08 reboot loop was a translation string
+// encoded for the LARGE font but printed small; fixed via "smallFont" in translations_definitions.json.)
 #define HS02_UI_SNOWFLAKE   1
 #define HS02_UI_HOT_WARNING 1
 #if !defined(HS02_CLASSIC_UI)

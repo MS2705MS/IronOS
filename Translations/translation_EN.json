@@ -7,31 +7,31 @@
       "message": "Calibration\ndone!"
     },
     "ResetOKMessage": {
-      "message": "Reset OK"
+      "message": "Reset\ndone"
     },
     "SettingsResetMessage": {
-      "message": "Certain settings\nchanged!"
+      "message": "Some settings\nwere reset!"
     },
     "NoAccelerometerMessage": {
-      "message": "No accelerometer\ndetected!"
+      "message": "No motion\nsensor found!"
     },
     "NoPowerDeliveryMessage": {
       "message": "No USB-PD IC\ndetected!"
     },
     "LockingKeysString": {
-      "message": "LOCKED"
+      "message": "Keys\nlocked"
     },
     "UnlockingKeysString": {
-      "message": "UNLOCKED"
+      "message": "Keys\nunlocked"
     },
     "WarningKeysLockedString": {
-      "message": "!LOCKED!"
+      "message": "Keys\nlocked!"
     },
     "WarningThermalRunaway": {
       "message": "Thermal\nRunaway"
     },
     "WarningTipShorted": {
-      "message": "!Tip Shorted!"
+      "message": "Tip\nshorted!"
     },
     "SettingsCalibrationWarning": {
       "message": "Before rebooting, make sure tip & handle are at room temperature!"
@@ -148,7 +148,7 @@
     },
     "QCMaxVoltage": {
       "displayText": "USB-PD\nvoltage",
-      "description": "Max QC voltage the iron should negotiate for"
+      "description": "USB-PD voltage requested from the supply (Auto picks the highest working one)"
     },
     "PDNegTimeout": {
       "displayText": "PD\ntimeout",
