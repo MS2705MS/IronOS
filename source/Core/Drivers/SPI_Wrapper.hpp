@@ -67,6 +67,12 @@ public:
   static void              clearColorZones();
   static void              addColorZone(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint16_t rgb);
   static bool              colorZonesChanged(); // true once after the zone set differs from the last refresh
+  // Slide/scroll transitions: the zones must move with the content instead of staying on the
+  // screen. Snapshot the outgoing frame's zones before the next frame is drawn, then give each
+  // animation step the content offsets of the old and the new frame.
+  static void snapshotColorZones();
+  static void setZoneTransitionOffsets(int16_t oldDx, int16_t oldDy, int16_t newDx, int16_t newDy);
+  static void endZoneTransition();
   static void sendLcdReset(void);
 
 //     const uint8_t reg;      // The register to write to

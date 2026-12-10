@@ -59,6 +59,10 @@ OperatingMode gui_solderingTempAdjust(const ButtonState buttonIn, guiContext *cx
   if (getSettingValue(SettingsOptions::ReverseButtonTempChangeEnabled)) {
     delta = -delta;
   }
+#ifdef MODEL_HS02
+  // HS-02: UP (BUTTON_B) raises the temperature, like it raises values in the settings menu
+  delta = -delta;
+#endif
   if (delta != 0) {
     // constrain between the set temp limits, i.e. 10-450 C
     int16_t newTemp = getSettingValue(SettingsOptions::SolderingTemp);

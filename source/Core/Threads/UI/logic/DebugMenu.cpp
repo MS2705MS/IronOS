@@ -5,7 +5,7 @@ OperatingMode showDebugMenu(const ButtonState buttons, guiContext *cxt) {
 
   ui_draw_debug_menu(cxt->scratch_state.state1);
 
-  if (buttons == BUTTON_B_SHORT) {
+  if (buttons == BUTTON_B_SHORT || buttons == BUTTON_OK_SHORT || buttons == BUTTON_OK_LONG) {
     cxt->transitionMode = TransitionAnimation::Up;
     return OperatingMode::HomeScreen;
   } else if (buttons == BUTTON_F_SHORT) {

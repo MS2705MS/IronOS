@@ -11,9 +11,9 @@ void ui_draw_homescreen_simplified(TemperatureType_t tipTemp) {
   bool tipDisconnectedDisplay = false;
   Display::drawArea(24, 8, 56, 32, buttonA);
   Display::drawArea(80, 8, 56, 32, buttonB);
-  Display::setCursor(138, 15);
+  Display::setCursor(138, 8); // text rows are 8-aligned (15 was drawn at 8 anyway)
   ui_draw_power_source_icon();
-  Display::addColorZone(138, 15, 159, 31, ui_color_pd_tier());
+  Display::addColorZone(138, 8, 159, 23, ui_color_pd_tier());
   tipDisconnectedDisplay = false;
   if (tipTemp > 55) {
     tempOnDisplay = true;

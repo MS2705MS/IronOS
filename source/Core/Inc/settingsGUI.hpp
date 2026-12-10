@@ -36,6 +36,9 @@ typedef struct {
 } menuitem;
 
 void                   enterSettingsMenu();
+#ifdef MODEL_HS02
+bool settingsMenuStepBack(void (*incrementHandler)(void)); // DOWN key: reverse step for custom handlers
+#endif
 extern const menuitem  rootSettingsMenu[];
 extern const menuitem *subSettingsMenus[];
 

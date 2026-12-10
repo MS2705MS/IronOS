@@ -14,7 +14,13 @@ void ui_draw_tip_temperature(bool symbol, const FontStyle font) {
   const bool              inF           = getSettingValue(SettingsOptions::TemperatureInF);
   const TemperatureType_t estimateBelow = inF ? 122 : 50;
   if (Temp < estimateBelow) {
-    Display::print(font == FontStyle::SMALL ? SmallSymbolLessThan : LargeSymbolLessThan, font);
+    if (inF) {
+      // "<122" would be 4 large glyphs and run into the voltage / trend arrow: small "<" keeps
+      // the footprint within the usual 3-digit width + 12 px
+      Display::print(SmallSymbolLessThan, FontStyle::SMALL);
+    } else {
+      Display::print(font == FontStyle::SMALL ? SmallSymbolLessThan : LargeSymbolLessThan, font);
+    }
     Display::printNumber(estimateBelow, inF ? 3 : 2, font); // "<50" keeps the 3-digit width in C
   } else {
     Display::printNumber(Temp, 3, font); // Draw the tip temp out

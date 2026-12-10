@@ -57,8 +57,9 @@ static void ch224SetPins(uint8_t volts) {
   }
 }
 
-// Supply power cap per tier. Below 20V almost every PD supply is limited to 3A, so cap at
-// 3A * V minus 2W headroom; at 20V leave it to the user's power limit (supplies range 2.25-5A).
+// Supply power cap per tier. The CH224K gives no PDO information, so assume the common 3A
+// limit on every tier and keep 2W headroom: 9V 25W, 12V 34W, 15V 43W, 20V 58W. A 20V/5A supply
+// is still capped at 58W unless the user's own power limit is lower (the hardware cap is 65W).
 // With no tier (probing, or no PD at all e.g. a 5V PC port) allow effectively nothing.
 static void ch224SetActive(uint8_t volts) {
   ch224Active = volts;
@@ -73,7 +74,7 @@ static void ch224SetActive(uint8_t volts) {
     powerSupplyWattageLimit = 43;
     break;
   case 20:
-    powerSupplyWattageLimit = 0;
+    powerSupplyWattageLimit = 58;
     break;
   default:
     powerSupplyWattageLimit = 1;
@@ -81,30 +82,44 @@ static void ch224SetActive(uint8_t volts) {
   }
 }
 
+// All CH224 state lives in the POW thread. The GUI (settings menu, boot) only raises this flag,
+// so a menu change can never race a probe step that is running at the same time.
+static volatile uint8_t ch224ReapplyPending = 0;
+static TickType_t       ch224RetryAt        = 0; // no PD found: when to probe again (0 = never)
+
+static const TickType_t CH224_RETRY_TICKS = (TICKS_SECOND * 5);
+
 static void ch224StartProbe(uint8_t tier) {
+  ch224ProbeStart = xTaskGetTickCount(); // time first, then the tier the step function looks at
   ch224ProbeTier  = tier;
-  ch224ProbeStart = xTaskGetTickCount();
   ch224SetPins(tier);
 }
 
-void ch224ApplyVoltageSetting() {
-  const uint8_t volts = ch224SnapVoltage(getSettingValue(SettingsOptions::QCIdealVoltage));
-  if (volts == CH224_AUTO) {
-    ch224SetActive(0); // no heating while probing (<= ~3s)
-    ch224StartProbe(20);
-  } else {
-    ch224ProbeTier = 0;
-    ch224SetPins(volts);
-    ch224SetActive(volts);
-  }
-}
+void ch224ApplyVoltageSetting() { ch224ReapplyPending = 1; }
 
 uint8_t ch224ActiveVoltage() { return ch224Active; }
-uint8_t ch224IsProbing() { return ch224ProbeTier != 0 ? 1 : 0; }
+uint8_t ch224IsProbing() { return (ch224ProbeTier != 0 || ch224ReapplyPending) ? 1 : 0; }
 
-// Auto mode: request 20V, then 15/12/9V, and keep the highest tier that is actually measured
-// on VBUS (>= 90% of nominal). Called every ~50ms from the POW thread via power_check().
+// Both Auto and a fixed setting are verified on VBUS before the tier's power cap is used:
+// request the tier, wait for renegotiation + the Vin filter, and accept it when the measured
+// VBUS is >= 90% of nominal. Otherwise step down (20 -> 15 -> 12 -> 9V); a fixed setting starts
+// at its own tier, Auto at 20V. Heating is capped to 1W while probing. If nothing is found (no
+// PD source, or one that negotiates late) retry every 5s. Called every ~50ms from power_check().
 static void ch224ProbeStep() {
+  if (ch224ReapplyPending) {
+    ch224ReapplyPending = 0;
+    const uint8_t setting = ch224SnapVoltage(getSettingValue(SettingsOptions::QCIdealVoltage));
+    ch224SetActive(0);
+    ch224RetryAt = 0;
+    ch224StartProbe(setting == CH224_AUTO ? 20 : setting);
+    return;
+  }
+  if (ch224RetryAt != 0 && ch224ProbeTier == 0) {
+    if ((int32_t)(xTaskGetTickCount() - ch224RetryAt) >= 0) {
+      ch224ReapplyPending = 1; // start over on the next step
+    }
+    return;
+  }
   const uint8_t tier = ch224ProbeTier;
   if (tier == 0 || (xTaskGetTickCount() - ch224ProbeStart) < CH224_SETTLE_TICKS) {
     return;
@@ -126,9 +141,13 @@ static void ch224ProbeStep() {
     ch224StartProbe(9);
     break;
   default:
-    // Nothing usable (no PD source): stay at 9V request, heating stays blocked
+    // Nothing usable: heating stays blocked, try again later
     ch224ProbeTier = 0;
     ch224SetActive(0);
+    ch224RetryAt = xTaskGetTickCount() + CH224_RETRY_TICKS;
+    if (ch224RetryAt == 0) {
+      ch224RetryAt = 1;
+    }
     break;
   }
 }

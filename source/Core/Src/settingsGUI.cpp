@@ -53,7 +53,9 @@ static void displayAdvancedSolderingScreens(void);
 static void displayAdvancedIDLEScreens(void);
 static void displayScrollSpeed(void);
 static void displayReverseButtonTempChangeEnabled(void);
+#ifndef MODEL_HS02
 static void displayReverseButtonSettings(void);
+#endif
 static void displayPowerLimit(void);
 
 #ifdef BLE_ENABLED
@@ -407,7 +409,9 @@ const menuitem UIMenu[] = {
   /* Reverse Temp change buttons +/- */
   {SETTINGS_DESC(SettingsItemIndex::ReverseButtonTempChange), nullptr, displayReverseButtonTempChangeEnabled, nullptr, SettingsOptions::ReverseButtonTempChangeEnabled, SettingsItemIndex::ReverseButtonTempChange, 7},
   /* Reverse Settings menu buttons A/B */
+#ifndef MODEL_HS02 // the HS-02 three-key layout ignores the A/B swap
   {SETTINGS_DESC(SettingsItemIndex::ReverseButtonSettings), nullptr, displayReverseButtonSettings, nullptr, SettingsOptions::ReverseButtonSettings, SettingsItemIndex::ReverseButtonSettings, 7},
+#endif
   /* Animation Speed adjustment */
   {SETTINGS_DESC(SettingsItemIndex::AnimSpeed), nullptr, displayAnimationSpeed, nullptr, SettingsOptions::AnimationSpeed, SettingsItemIndex::AnimSpeed, 7},
   /* Animation Loop switch */
@@ -496,6 +500,9 @@ static int userConfirmation(const char *message) {
     ButtonState buttons = getButtonState();
     switch (buttons) {
     case BUTTON_F_SHORT:
+#ifdef MODEL_HS02
+    case BUTTON_OK_SHORT: // the dedicated OK key confirms too
+#endif
       // User confirmed
       return 1;
 
@@ -574,6 +581,75 @@ static void setCH224Voltage(void) {
   setSettingValue(SettingsOptions::QCIdealVoltage, volts);
   // Request the new tier right away; the measured VBUS drives all power maths, so this is safe live
   ch224ApplyVoltageSetting();
+}
+
+// HS-02 DOWN key: one step back for the menu items whose UP step is a custom handler with its own
+// range rules. Returns false for anything else (toggles/actions), which then just run the handler.
+bool settingsMenuStepBack(void (*incrementHandler)(void)) {
+  if (incrementHandler == setCH224Voltage) {
+    // Auto <- 9 <- 12 <- 15 <- 20 <- Auto
+    uint8_t volts = ch224SnapVoltage(getSettingValue(SettingsOptions::QCIdealVoltage));
+    switch (volts) {
+    case CH224_AUTO:
+      volts = 20;
+      break;
+    case 20:
+      volts = 15;
+      break;
+    case 15:
+      volts = 12;
+      break;
+    case 12:
+      volts = 9;
+      break;
+    default:
+      volts = CH224_AUTO;
+      break;
+    }
+    setSettingValue(SettingsOptions::QCIdealVoltage, volts);
+    ch224ApplyVoltageSetting();
+    return true;
+  }
+  if (incrementHandler == setBoostTemp) {
+    const bool    inF   = getSettingValue(SettingsOptions::TemperatureInF);
+    const int32_t step  = inF ? 20 : 10;
+    const int32_t minT  = inF ? MIN_BOOST_TEMP_F : MIN_BOOST_TEMP_C;
+    int32_t       value = getSettingValue(SettingsOptions::BoostTemp);
+    if (value == 0) {
+      // from "off" to the highest value the UP sequence reaches
+      value = minT;
+      while (value + step <= (inF ? (MAX_TEMP_F - 1) : MAX_TEMP_C)) {
+        value += step;
+      }
+    } else {
+      value -= step;
+      if (value < minT) {
+        value = 0; // off
+      }
+    }
+    setSettingValue(SettingsOptions::BoostTemp, (uint16_t)value);
+    return true;
+  }
+#ifndef NO_SLEEP_MODE
+  if (incrementHandler == setSleepTemp) {
+    const bool inF  = getSettingValue(SettingsOptions::TemperatureInF);
+    int32_t    temp = getSettingValue(SettingsOptions::SleepTemp);
+    if (inF) {
+      temp -= 20;
+      if (temp < 60) {
+        temp = 580;
+      }
+    } else {
+      temp -= 10;
+      if (temp < 10) {
+        temp = 300;
+      }
+    }
+    setSettingValue(SettingsOptions::SleepTemp, (uint16_t)temp);
+    return true;
+  }
+#endif
+  return false;
 }
 
 static void displayCH224Voltage(void) {
@@ -915,7 +991,9 @@ static void displayScrollSpeed(void) { Display::print(translatedString((getSetti
 
 static void displayReverseButtonTempChangeEnabled(void) { Display::drawCheckbox(getSettingValue(SettingsOptions::ReverseButtonTempChangeEnabled)); }
 
+#ifndef MODEL_HS02
 static void displayReverseButtonSettings(void) { Display::drawCheckbox(getSettingValue(SettingsOptions::ReverseButtonSettings)); }
+#endif
 
 static void displayAnimationSpeed(void) {
   switch (getSettingValue(SettingsOptions::AnimationSpeed)) {

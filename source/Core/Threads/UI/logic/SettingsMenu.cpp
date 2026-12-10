@@ -242,11 +242,30 @@ OperatingMode gui_SettingsMenu(const ButtonState buttons, guiContext *cxt) {
   // OK = enter (root) / next entry (inside a group), OK long = back (handled generically below).
   // getButtonB() is the UP key (BUTTON_B_*), getButtonA() is the DOWN key (BUTTON_F_*).
   {
+    // Custom handlers own their range rules (boost/sleep temp, PD tier) or have side effects
+    // (unit conversion, rotation, CJC confirmation), so DOWN must never bypass them with a raw
+    // prevSettingValue(): use the explicit reverse step where one exists, else run the handler
+    // (two-state toggles and actions behave the same in both directions).
     auto decrementValue = [&]() {
-      if ((int)currentMenu[currentScreen].autoSettingOption < (int)SettingsOptions::SettingsOptionsLength) {
+      const auto handler = currentMenu[currentScreen].incrementHandler;
+      if (handler != nullptr) {
+        if (!settingsMenuStepBack(handler)) {
+          handler();
+        }
+      } else if ((int)currentMenu[currentScreen].autoSettingOption < (int)SettingsOptions::SettingsOptionsLength) {
         prevSettingValue(currentMenu[currentScreen].autoSettingOption);
-      } else if (currentMenu[currentScreen].incrementHandler != nullptr) {
-        currentMenu[currentScreen].incrementHandler(); // custom handlers can only step forward
+      }
+    };
+    // While a value key is held, pause 2 s when the value wraps (max -> min / min -> max), like
+    // the upstream long-press, so holding UP on the power limit cannot run straight into "off".
+    auto pauseAtWrap = [&](uint16_t before) {
+      const auto opt = currentMenu[currentScreen].autoSettingOption;
+      if ((int)opt < (int)SettingsOptions::SettingsOptionsLength) {
+        const uint16_t after   = getSettingValue(opt);
+        const bool     wrapped = (buttons == BUTTON_B_LONG && after < before) || (buttons == BUTTON_F_LONG && after > before);
+        if (wrapped) {
+          (*autoRepeatTimer) += TICKS_SECOND * 2;
+        }
       }
     };
     auto repeatDue = [&]() {
@@ -289,7 +308,10 @@ OperatingMode gui_SettingsMenu(const ButtonState buttons, guiContext *cxt) {
       }
       if (inGroup) {
         *currentMenuLength = 0;
+        const auto opt    = currentMenu[currentScreen].autoSettingOption;
+        const uint16_t before = ((int)opt < (int)SettingsOptions::SettingsOptionsLength) ? getSettingValue(opt) : 0;
         callIncrementHandler();
+        pauseAtWrap(before);
       } else {
         moveToPrevEntry(cxt);
       }
@@ -305,7 +327,10 @@ OperatingMode gui_SettingsMenu(const ButtonState buttons, guiContext *cxt) {
       }
       if (inGroup) {
         *currentMenuLength = 0;
+        const auto opt    = currentMenu[currentScreen].autoSettingOption;
+        const uint16_t before = ((int)opt < (int)SettingsOptions::SettingsOptionsLength) ? getSettingValue(opt) : 0;
         decrementValue();
+        pauseAtWrap(before);
         return OperatingMode::SettingsMenu;
       }
       return moveToNextEntry(cxt);
