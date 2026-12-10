@@ -102,8 +102,10 @@ static void displayAutomaticStartMode(void);
 static void displayLockingMode(void);
 static void displayCoolingBlinkEnabled(void);
 static void setResetSettings(void);
+#ifndef MODEL_HS02B
 static void setCalibrate(void);
 static void displayCalibrate(void);
+#endif
 static void setCalibrateVIN(void);
 static void displayTempChangeShortStep(void);
 static void displayTempChangeLongStep(void);
@@ -449,7 +451,9 @@ const menuitem advancedMenu[] = {
   /* Power limit */
   {SETTINGS_DESC(SettingsItemIndex::PowerLimit), nullptr, displayPowerLimit, nullptr, SettingsOptions::PowerLimit, SettingsItemIndex::PowerLimit, 4},
   /* Calibrate Cold Junktion Compensation at next boot */
+#ifndef MODEL_HS02B // the B runs the stock curve on raw counts, so a CJC offset has no effect (ThermoModel.cpp stockRawTipuV)
   {SETTINGS_DESC(SettingsItemIndex::CalibrateCJC), setCalibrate, displayCalibrate, nullptr, SettingsOptions::CalibrateCJC, SettingsItemIndex::CalibrateCJC, 7},
+#endif
   /* Voltage input cal */
   {SETTINGS_DESC(SettingsItemIndex::VoltageCalibration), setCalibrateVIN, noOpDisplay, nullptr, SettingsOptions::SettingsOptionsLength, SettingsItemIndex::VoltageCalibration, 5},
   /* Power Pulse adjustment */
@@ -1062,6 +1066,7 @@ static void displayPowerLimit(void) {
   }
 }
 
+#ifndef MODEL_HS02B
 static void setCalibrate(void) {
   if (getSettingValue(SettingsOptions::CalibrateCJC) < 1) {
     if (userConfirmation(translatedString(Tr->SettingsCalibrationWarning))) {
@@ -1075,6 +1080,7 @@ static void setCalibrate(void) {
 }
 
 static void displayCalibrate(void) { Display::drawCheckbox(getSettingValue(SettingsOptions::CalibrateCJC)); }
+#endif
 
 static void setCalibrateVIN(void) {
   // Jump to the voltage calibration subscreen

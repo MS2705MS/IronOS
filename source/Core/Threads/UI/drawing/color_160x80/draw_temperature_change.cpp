@@ -3,8 +3,10 @@
 #ifdef LCD_160x80
 void ui_draw_temperature_change(void) {
 #ifdef MODEL_HS02
-  // UP raises the temperature on the HS-02 (TemperatureAdjust.cpp), so the symbols swap sides too
-  const bool reversed = !getSettingValue(SettingsOptions::ReverseButtonTempChangeEnabled);
+  // HS-02: DOWN (the key next to the tip) lowers, UP raises (TemperatureAdjust.cpp). The keys stay
+  // where they are when the screen flips for left-handed use, so the symbols follow the rotation:
+  // "-" is always drawn on the tip side of the screen, "+" on the other side.
+  const bool reversed = !getSettingValue(SettingsOptions::ReverseButtonTempChangeEnabled) != Display::getRotation();
 #else
   const bool reversed = getSettingValue(SettingsOptions::ReverseButtonTempChangeEnabled);
 #endif

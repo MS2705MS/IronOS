@@ -6,7 +6,7 @@
 // #include "BootLogo.h"
 // #include "I2C_Wrapper.hpp"
 #include "Buttons.hpp"
-#include "FnirsiBootLogo.h"
+#include "Hs02BootLogo.h"
 #include "FreeRTOS.h"
 #include "Pins.h"
 #include "Settings.h"
@@ -317,9 +317,9 @@ uint16_t getTipInertia() {
 }
 
 void showBootLogo(void) {
-  // Blit the colour FNIRSI logo (extracted from stock firmware) straight to the panel,
+  // Blit the colour boot logo (IronOS wordmark, Hs02BootLogo.h) straight to the panel,
   // then reveal it and hold until a button is pressed or the timeout elapses.
-  LCD::drawNativeImage(FNIRSI_LOGO_X, FNIRSI_LOGO_Y, FNIRSI_LOGO_W, FNIRSI_LOGO_H, fnirsiBootLogo);
+  LCD::drawNativeImage(HS02_LOGO_X, HS02_LOGO_Y, HS02_LOGO_W, HS02_LOGO_H, hs02BootLogo);
   // SPI has drained here, but wait for the panel to scan the new GRAM once before
   // enabling its backlight; this avoids exposing the previous white scanline.
   vTaskDelay(TICKS_SECOND / 60);

@@ -122,6 +122,6 @@ Bundled third-party components keep their own licences:
 | Nation N32L40x drivers | see the file headers |
 | Inter digit subset | SIL OFL 1.1, see [LICENSES/OFL-1.1-Inter.txt](LICENSES/OFL-1.1-Inter.txt) |
 | Fusion Pixel Font | SIL OFL 1.1, see [LICENSES/OFL-1.1-FusionPixelFont.txt](LICENSES/OFL-1.1-FusionPixelFont.txt) |
-| Boot logo | Taken from the stock FNIRSI firmware; it is FNIRSI's property and not covered by the GPL |
+| Boot logo | Own "IronOS" wordmark set in Inter (SIL OFL 1.1); replaces the FNIRSI logo the earlier port took from the stock firmware |
 
 FNIRSI is a trademark of its owner. This project is not affiliated with FNIRSI.

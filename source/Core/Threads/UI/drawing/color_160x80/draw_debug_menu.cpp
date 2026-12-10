@@ -8,12 +8,36 @@ extern osThreadId GUITaskHandle;
 extern osThreadId MOVTaskHandle;
 extern osThreadId PIDTaskHandle;
 
+// Prints an encoded string, breaking it at the n-th occurrence of `sep` onto the next 16 px row
+// (the 160x80 panel fits only 13 small glyphs per row). The separator itself is dropped.
+static void printSplit(const char *str, const char sep, uint8_t nth, uint8_t y) {
+  uint8_t cut = 0;
+  for (uint8_t i = 0; str[i] != 0; i++) {
+    if (str[i] == sep && --nth == 0) {
+      cut = i;
+      break;
+    }
+  }
+  Display::setCursor(0, y);
+  if (cut == 0) {
+    Display::print(str, FontStyle::SMALL);
+    return;
+  }
+  Display::print(str, FontStyle::SMALL, cut);
+  Display::setCursor(0, y + 16);
+  Display::print(str + cut + 1, FontStyle::SMALL);
+}
+
 void ui_draw_debug_menu(const uint8_t item_number) {
-  Display::setCursor(0, 0);                                   // Position the cursor at the 0,0 (top left)
-  Display::print(SmallSymbolVersionNumber, FontStyle::SMALL); // Print version number
-  Display::setCursor(0, 24);                                  // second line
-  Display::print(DebugMenu[item_number], FontStyle::SMALL);
-  Display::setCursor(LCD_WIDTH - 6 * FONT_SMALL_WIDTH, 48); // third line
+  // Rows: 0 + 16 version ("v1.02B" / build hash), 32 item name, 48 value
+  printSplit(SmallSymbolVersionNumber, SmallSymbolDot[0], 2, 0);
+  if (item_number == 0) {
+    printSplit(DebugMenu[0], SmallSymbolSpace[0], 1, 32); // build date / time on two rows
+  } else {
+    Display::setCursor(0, 32);
+    Display::print(DebugMenu[item_number], FontStyle::SMALL);
+  }
+  Display::setCursor(LCD_WIDTH - 6 * FONT_SMALL_WIDTH, 48); // value row, 6 glyphs right-aligned
   uint16_t tmp;
   switch (item_number) {
   case 0: // Build Date
@@ -29,7 +53,7 @@ void ui_draw_debug_menu(const uint8_t item_number) {
     Display::drawHex(getDeviceValidation(), FontStyle::SMALL, 8);
     Display::setCursor(0, 16); // second line
 #endif
-    Display::setCursor(36, 24);
+    Display::setCursor(36, 32);
     Display::drawHex((uint32_t)(id >> 32), FontStyle::SMALL, 8);
     Display::setCursor(36, 48);
     Display::drawHex((uint32_t)(id & 0xFFFFFFFF), FontStyle::SMALL, 8);
@@ -42,10 +66,9 @@ void ui_draw_debug_menu(const uint8_t item_number) {
     Display::setCursor(0, 48);
     Display::print(PowerSourceNames[getPowerSourceNumber()], FontStyle::SMALL);
     break;
-  case 4: // Input Voltage
-    Display::print(SmallSymbolSpace, FontStyle::SMALL);
-    Display::print(SmallSymbolSpace, FontStyle::SMALL);
+  case 4: // Input Voltage ("20.1V" fits the 6-glyph value field)
     printVoltage();
+    Display::print(SmallSymbolVolts, FontStyle::SMALL);
     break;
   case 5: // Temp in °C
     Display::printNumber(TipThermoModel::getTipInC(), 5, FontStyle::SMALL);
