@@ -224,10 +224,16 @@
 //   INTEGRAL_LIMIT_SCALE 30 -> 10  (a multiple of max_output, so it already self-scales
 //                   with the lower wattage cap; 10 on top of that is belt-and-braces)
 // Retune against real telemetry before trusting any of this.
-#define TIP_PID_KP              20
-#define TIP_PID_KI              150
+#define TIP_PID_KP              30
+// Field report 2026-12-10: above ~360C the tip crept towards a 400C set point although the power
+// limit was not reached. P fades with the error, and the integral was capped at 10 x max_output
+// = ~5.8 W at 58 W and grew slowly (KI 150), less than the F210 loses at 380-400C.
+// KI 300 / clamp 30 (~17 W, like the A) helped; KP 20 -> 30 gives more push near the set point
+// without the windup overshoot a faster integral causes. (A feed-forward of the idle losses was
+// tried and dropped: it overshot 15C at 400C.)
+#define TIP_PID_KI              300
 #define TIP_PID_KD              3000
-#define TIP_PID_INTEGRAL_LIMIT_SCALE 10
+#define TIP_PID_INTEGRAL_LIMIT_SCALE 30
 #else
 #define TIP_PID_KP              40   // Matches proven Pinecilv2 value; higher drive under load
 #define TIP_PID_KI              700  // Integral climb rate is proportional to error; 700 closes a small (2-3C) load-induced droop in ~10s. Far above the Pinecilv2 reference value (6) -- this is empirically tuned, not derived; watch for slow hunting, especially as the integral bleeds off after a heavy solder joint

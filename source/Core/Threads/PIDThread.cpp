@@ -29,7 +29,9 @@ volatile TemperatureType_t currentTempTargetDegC       = 0; // Current temperatu
 int32_t                    powerSupplyWattageLimit     = 0;
 uint8_t                    heaterThermalRunawayCounter = 0;
 
-#ifdef MODEL_HS02
+// High-temperature target ramp: tuned on the HS-02A (F245). On the B it starved the last 50C below
+// a >350C set point (40 W -> 8 W at 350C, field report 2026-12-10), so it is A-only.
+#if defined(MODEL_HS02) && !defined(MODEL_HS02B)
 constexpr TemperatureType_t hs02HighTempRampStartDegC = 350;
 constexpr TickType_t        hs02HighTempRampStepTicks = TICKS_SECOND / 5; // 1C per step, 5C/s
 #endif
@@ -78,7 +80,7 @@ void startPIDTask(void const *argument __unused) {
 
   int32_t    x10WattsOut             = 0;
   TickType_t lastThermalRunawayDecay = xTaskGetTickCount();
-#ifdef MODEL_HS02
+#if defined(MODEL_HS02) && !defined(MODEL_HS02B)
   TemperatureType_t hs02RampedTargetDegC = 0;
   TickType_t        hs02LastRampTick     = xTaskGetTickCount();
 #endif
@@ -100,7 +102,7 @@ void startPIDTask(void const *argument __unused) {
       if (PIDTempTarget > TipThermoModel::getTipMaxInC()) {
         PIDTempTarget = TipThermoModel::getTipMaxInC();
       }
-#ifdef MODEL_HS02
+#if defined(MODEL_HS02) && !defined(MODEL_HS02B)
       const TickType_t now = xTaskGetTickCount();
       if (PIDTempTarget <= hs02HighTempRampStartDegC || PIDTempTarget < hs02RampedTargetDegC) {
         hs02RampedTargetDegC = PIDTempTarget;

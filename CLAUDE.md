@@ -227,7 +227,8 @@ to all variants automatically.
   actions in the logic layer.
 - `fix/pwm-uint16-upstream` — the uint16 PWM widening (generic, upstream-worthy).
 - `fix/hs02-power-100w` — the above + the colour boot logo (`showBootLogo()`,
-  `LCD::drawNativeImage()`, `FRToSSPI::fastSend()`, `FnirsiBootLogo.h`).
+  `LCD::drawNativeImage()`, `FRToSSPI::fastSend()`; the FNIRSI logo header was replaced on
+  2026-12-10 by an own IronOS wordmark in `Hs02BootLogo.h`, column-major, inverted RGB565).
 - `fix/hs02-pid-tuning` — on top of the above: shared-PID conditional anti-windup +
   configurable integral clamp, ARDC→PID switch with field-tuned gains, corrected temperature
   model with stock-calibration auto-adoption, and the debug-menu "Tip Cal" page (see the
@@ -288,3 +289,10 @@ source of the **bootloader** (first `0x5800`) and the stock settings page.
 - Translation strings printed in the SMALL font must be encoded small: messages without `\n` need
   `"smallFont": true` in `translations_definitions.json`, else `print()` switches to LARGE and overflows
   the framebuffer (that was a boot loop). Build on Windows needs `PYTHONUTF8=1`.
+- PID (B): KP 30, KI 300, integral clamp 30 x max_output. The HS-02 high-temperature target ramp
+  (set points > 350 C ramped from 350 at 5 C/s, `PIDThread.cpp`) is A-only now: on the B it cut the
+  power from ~40 W to ~8 W at 350 C and the tip crawled to 400 C. A feed-forward of idle losses was
+  tried and dropped (15 C overshoot). Field result: 400 C reached quickly, small overshoot, steady.
+- Temperature-adjust +/- symbols follow `Display::getRotation()` ("-" on the tip side, DOWN key).
+- Boot logo is an own IronOS wordmark (`Hs02BootLogo.h`); the CJC calibration entry is hidden on the B
+  (no effect: `stockRawTipuV()` adds the offset back).
