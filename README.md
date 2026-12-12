@@ -41,18 +41,18 @@ The default (detailed) soldering screen shows the following:
 
 **Screens**
 - Classic IronOS screens: white on black, like the Pinecil.
-- Menu entries are written out in full ("Sleep temperature" instead of "Sleep temp").
+- Menu entries are written out in full in English and German ("Sleep temperature" instead of "Sleep temp").
 - Colour accents:
 
   | Screen | Colour accents |
   |---|---|
   | Soldering | Tip temperature colour shows the state: green at the set point, orange while heating up, white while cooling down. |
   | Boost | Flickering flame colours. |
-  | Soldering, bottom row | Power bar with the live wattage. |
-  | Idle, tip still hot | Temperature blinks blue, a large snowflake appears, plus a red "Caution: hot!" line. |
-  | All | PD voltage tier shown in colour. Warnings are shown in red. |
+  | Soldering, power | Power bar and live wattage, coloured by load. |
+  | Idle, tip at 50 °C or hotter | Temperature blinks blue and a "Caution: hot!" line flashes red and orange. The detailed idle screen also shows a large snowflake. |
+  | Idle and soldering | PD voltage tier shown in colour: 20 V green, 15 V and 12 V yellow, 9 V orange. |
 
-- Below 50 °C the tip shows **"<50°C"**: the thermocouple cannot resolve lower temperatures on this hardware.
+- Below 50 °C the tip shows **"<50°C"** ("<122°F" in Fahrenheit): the thermocouple cannot resolve lower temperatures on this hardware.
 - Colours slide along with the content during menu transitions.
 
 **Power supply**
@@ -66,10 +66,14 @@ The default (detailed) soldering screen shows the following:
   |---|---|---|---|---|
   | Cap | 25 W | 34 W | 43 W | 58 W |
 
+- **Power limit:** the menu setting is 40 W by default and goes up to 65 W. The lower of this limit and the tier cap applies,
+  so raise it to use the full 58 W at 20 V.
+
 **Calibration** (measured on one HS-02B)
 - **Power:** tip resistance 2.1 Ω plus a heater turn-off compensation. The displayed power matches a USB-C power meter within ±1 W.
 - **Tip temperature:** a correction table from a tip-thermometer run, within about ±3 °C between 200 and 400 °C.
-- **Low set points:** a power cap below about 200 °C prevents overshoot.
+- **Low set points:** a power cap below about 200 °C reduces overshoot.
+- **High set points:** the port's slow temperature ramp above 350 °C is switched off on the B, so 400 °C is reached quickly.
 
 **Safety**
 - Maximum set temperature is 400 °C; boost is limited to 400 °C.
@@ -78,15 +82,29 @@ The default (detailed) soldering screen shows the following:
 
 ## Buttons
 
-| Button | Home screen | Soldering | Settings menu |
-|---|---|---|---|
-| **Button next to the tip** (DOWN) | Heat; hold for boost | Hold for boost | Next entry / decrease value |
-| **Upper button** (UP) | Temperature adjust | Temperature adjust | Previous entry / increase value |
-| **OK** | Settings menu | – | Enter group / next entry |
-| **OK long** | Debug screen | Back to home | Back |
-| **UP + DOWN** | – | Lock / unlock keys | Back |
+**Home and soldering screens**
+
+| Button | Home screen | Soldering |
+|---|---|---|
+| **Button next to the tip** (DOWN) | Heat; hold for boost | Temperature adjust; hold for boost |
+| **Upper button** (UP) | Temperature adjust | Temperature adjust; hold to return home |
+| **OK** | Settings menu | Temperature adjust |
+| **OK long** | Debug screen | Back to home |
+| **UP + DOWN** | – | Back to home; hold to lock / unlock the keys |
+
+The key lock is off by default. Turn it on with "Allow locking buttons" in the settings.
+
+**Settings menu**
+
+| Button | Choosing a group | Inside a group |
+|---|---|---|
+| **DOWN** | Next group | Decrease value |
+| **UP** | Previous group | Increase value |
+| **OK** | Open group | Next entry |
+| **OK long** or **UP + DOWN** | Back to home | Back to the groups |
 
 In temperature adjust, UP raises and DOWN lowers the temperature. OK confirms.
+The − and + symbols follow the display rotation, so each one is on the side of its button.
 
 ## Installation
 
@@ -123,6 +141,9 @@ Windows notes:
 - **Low temperatures:** the HS-02B has no cold-junction sensor, and its thermocouple signal is about 0.5 ADC counts per °C. Below about 50 °C the temperature is therefore an estimate. Low set points regulate less precisely than the soldering range.
 - **No PD feedback:** the CH224K reports nothing back to the MCU. The firmware cannot read the supply's current rating, so it assumes 3 A per tier. Lower the power limit in the menu for weaker supplies.
 - **Thermal runaway:** IronOS's generic thermal-runaway detection rarely triggers on this board. The hard cut-off when the thermocouple reading saturates works.
+- **Languages:** only English and German are adapted to this display and checked on the device. The other languages build,
+  but many of their texts are cut off.
+- **Cold junction calibration:** the menu entry is hidden on the B because it has no effect there.
 - **HS-02A:** the A still builds (`model=HS02`), but the changes in this fork were only tested on the B.
 
 ## Credits

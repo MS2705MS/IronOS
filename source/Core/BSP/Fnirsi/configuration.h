@@ -155,7 +155,8 @@
 #define MIN_CALIBRATION_OFFSET 100 // Min value for calibration
 #define SOLDERING_TEMP         320 // Default soldering temp is 320.0 °C
 #ifdef MODEL_HS02B
-// UNVALIDATED: ThermoModel.cpp runs the B on the stock B firmware's nominal curve (or its
+// Conservative ceiling from before the 2026-12 thermometer check (one unit, up to 400 C, see
+// hs02bTipCorrectionCx10); above 400 C is still unmeasured. Original note: ThermoModel.cpp runs the B on the stock B firmware's nominal curve (or its
 // factory calibration, if present). That curve has not been checked against a real
 // thermometer on an F210, so cap the ceiling lower to bound the damage.
 #define MAX_TEMP_C             400 // Max soldering temp selectable °C
@@ -209,7 +210,8 @@
 #define TIP_CONTROL_PID
 #ifdef MODEL_HS02B
 // ---------------------------------------------------------------------------------------
-// HS-02B (F210 tip) -- DELIBERATELY DETUNED. These are NOT tuned values; they are a
+// HS-02B (F210 tip). Field-tuned on one unit, 2026-12 (see the field report below).
+// History: the first values were DELIBERATELY DETUNED guesses, NOT tuned values; they were a
 // conservative starting point for hardware nobody on this fork owns yet.
 //
 // Direction of the guesses: F210 is a physically smaller cartridge than the A's F245, so
@@ -223,7 +225,6 @@
 //                   less damping, and excess KD just amplifies ADC noise.
 //   INTEGRAL_LIMIT_SCALE 30 -> 10  (a multiple of max_output, so it already self-scales
 //                   with the lower wattage cap; 10 on top of that is belt-and-braces)
-// Retune against real telemetry before trusting any of this.
 #define TIP_PID_KP              30
 // Field report 2026-12-10: above ~360C the tip crept towards a 400C set point although the power
 // limit was not reached. P fades with the error, and the integral was capped at 10 x max_output

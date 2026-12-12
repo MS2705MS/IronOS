@@ -176,7 +176,7 @@ TS80), so it is upstream-worthy, not Fnirsi-specific.
      stock page survives reflashing.
   2. **Fallback:** a measured 36 uV/°C base through 250 °C, followed by continuous
      piecewise corrections of 1.17× from 250–350 °C and 1.56× above 350 °C.
-- **Debug menu "Tip Cal" page** (17th page; home screen → long-press UP): shows the three
+- **Debug menu "Tip Cal" page** (17th page; home screen → long-press OK): shows the three
   decoded cal counts + "In Use" / "Custom Curve". NOTE: raw ASCII literals render garbled —
   the small font only carries glyphs used by translations; UI text must go through
   `make_translation.py` (`get_constants()` SmallSymbol* entries or `get_debug_menu()`).
