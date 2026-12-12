@@ -1,9 +1,9 @@
 ---
 name: Bug report
-about: Create a report to help us improve
+about: Report a problem with the HS-02B firmware
 title: ''
 labels: ''
-assignees: Ralim
+assignees: MS2705MS
 
 ---
 
@@ -22,11 +22,11 @@ assignees: Ralim
 
 
 **Details of your device:**
- <!-- You can get these from the debug menu by holding the rear button down and then using the front one to cycle through -->
- - Device: [e.g. TS80/Pinecil etc]
- - Release: [eg 2.15.40087E6]
- - Power adapter being used:
- - If this is an accelerometer related issue, please include its model number here:
+<!-- The version is on the debug screen: hold OK on the home screen. -->
+ - Device: [HS-02B / HS-02A]
+ - Firmware version and language: [e.g. HS-02B v1.0, English]
+ - Tip: [e.g. F210]
+ - Power supply and USB-PD voltage setting: [e.g. 65 W USB-C, Auto]
 
 **Additional context**
 <!-- Add any other context about the problem here. -->

@@ -3,8 +3,8 @@ name: Everything else (Questions, notes etc)
 about: For remarking questions or notes
 title: ''
 labels: ''
-assignees: ''
+assignees: MS2705MS
 
 ---
 
-<!-- **Questions are preferred to be kept to the discussions tab where possible, but otherwise go for it. be polite and as clear as possible.** -->
+<!-- Ask away. For general IronOS questions, the original project (Ralim/IronOS) is the better place. -->

@@ -146,6 +146,15 @@ Windows notes:
 - **Cold junction calibration:** the menu entry is hidden on the B because it has no effect there.
 - **HS-02A:** the A still builds (`model=HS02`), but the changes in this fork were only tested on the B.
 
+## Questions and bug reports
+
+Please open an [issue](https://github.com/MS2705MS/IronOS/issues) in this repository. For bugs, include:
+- the firmware version and language (shown on the debug screen: hold **OK** on the home screen)
+- your power supply and the USB-PD voltage setting
+- the tip you use
+
+Please do not report problems with this build to the original IronOS project.
+
 ## Credits
 
 - [Ralim/IronOS](https://github.com/Ralim/IronOS): the original firmware and its contributors.
